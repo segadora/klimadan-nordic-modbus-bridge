@@ -267,3 +267,17 @@ It never shows an unconfirmed value as applied.
   as the integration's versions.
   Once: *Settings → Actions → General → Allow GitHub Actions to create and approve pull
   requests*.
+
+## License
+
+Free for non-commercial use; commercial use needs the author's permission.
+
+* **Software** (`firmware/`, `custom_components/`, `tests/`, CI):
+  [PolyForm Noncommercial 1.0.0](LICENSE).
+* **Hardware design** (`hardware/`: PCB, case and their generators) and
+  **documentation** (`docs/`, this README):
+  [CC BY-NC-SA 4.0](hardware/LICENSE): credit the author, no commercial use, and
+  share changed versions under the same license.
+
+These are not OSI open-source licenses, so the integration is installed as a HACS
+custom repository rather than from the HACS default list.
