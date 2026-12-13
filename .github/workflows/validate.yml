@@ -14,8 +14,10 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # Not in home-assistant/brands; only needed for the HACS default list.
-          ignore: brands
+          # Not in home-assistant/brands, and the license is non-commercial (PolyForm
+          # Noncommercial / CC BY-NC-SA), which GitHub cannot identify. Both only matter
+          # for the HACS default list; installing as a custom repository works.
+          ignore: brands license
 
   hassfest:
     runs-on: ubuntu-latest
