@@ -1,0 +1,1566 @@
+<!doctype html>
+<!-- Klimadan Nordic Modbus Bridge: home page. One file, no CDN. All values and names come live
+     from the device (/api/*, /ws, /settings.csv, /alarm_codes.csv). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klimadan Nordic 10C</title>
+<style>
+:root{
+  --bg:#f4f3ef; --paper:#fff; --line:#dcd9d2; --line2:#ecebe6;
+  --tx:#1d1d1b; --tx2:#6b6a65; --acc:#1f5f8b; --red:#b3261e; --amber:#8a5a00;
+  --field:#b9b6ae; --focus:#9cc0dc; --dirty:#fff8e8; --alarmbg:#fbeceb; --cell:#e4e2dc;
+  --accdim:#9db4c5; --toast:#2b2b28; color-scheme:light;
+}
+/* dark: follows the system unless the page's toggle picked one (data-theme) */
+:root[data-theme=dark]{
+  --bg:#17181a; --paper:#202124; --line:#34363a; --line2:#2a2c2f;
+  --tx:#e3e2de; --tx2:#9a9993; --acc:#6aaedc; --red:#f07167; --amber:#e0a43a;
+  --field:#4a4c51; --focus:#2f5f80; --dirty:#3a2f17; --alarmbg:#3a1f1d; --cell:#2e3034;
+  --accdim:#35546b; --toast:#3a3c40; color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#17181a; --paper:#202124; --line:#34363a; --line2:#2a2c2f;
+    --tx:#e3e2de; --tx2:#9a9993; --acc:#6aaedc; --red:#f07167; --amber:#e0a43a;
+    --field:#4a4c51; --focus:#2f5f80; --dirty:#3a2f17; --alarmbg:#3a1f1d; --cell:#2e3034;
+    --accdim:#35546b; --toast:#3a3c40; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--tx);font:15px/1.45 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+a{color:var(--acc)}
+button,select,input{font:inherit;color:inherit}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:14px 22px 12px;
+  border-bottom:1px solid var(--line);background:var(--paper)}
+.top b{font-size:18px;letter-spacing:-.2px}
+#summary{color:var(--tx2)}
+#summary strong{color:var(--tx);font-weight:600}
+#conn{margin-left:auto;font-size:13px;color:var(--tx2)}
+#theme{background:none;border:1px solid var(--line);border-radius:3px;color:var(--tx2);
+  font-size:13px;padding:2px 10px;cursor:pointer}
+#theme:hover{color:var(--tx);border-color:var(--tx2)}
+#conn.bad{color:var(--red);font-weight:600}
+
+/* layout: tab list on the left, content on the right */
+.wrap{display:flex;max-width:1080px;margin:0 auto;align-items:flex-start}
+nav#tabs{flex:0 0 170px;padding:18px 0 18px 14px;position:sticky;top:0}
+nav#tabs button{display:flex;justify-content:space-between;width:100%;text-align:left;
+  background:none;border:0;border-left:3px solid transparent;padding:6px 10px;
+  color:var(--tx2);cursor:pointer}
+nav#tabs button:hover{color:var(--tx)}
+nav#tabs button.on{color:var(--tx);border-left-color:var(--acc);font-weight:600}
+nav#tabs hr{border:0;border-top:1px solid var(--line);margin:8px 10px 8px 13px}
+nav#tabs .cnt{color:var(--red);font-weight:600}
+main{flex:1;min-width:0;padding:8px 22px 40px}
+section.tab{display:none}
+section.tab.on{display:block}
+h2{font-size:21px;font-weight:600;margin:14px 0 4px}
+h3{font-size:15px;font-weight:600;margin:26px 0 6px}
+p.lead{margin:0 0 4px;color:var(--tx2)}
+.note{color:var(--tx2);font-size:13px;margin:8px 0}
+
+/* readings: label ... value, like the display's read-out pages */
+dl.read{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+  column-gap:36px;margin:0}
+dl.read div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;
+  border-bottom:1px solid var(--line2)}
+dl.read dt{color:var(--tx2)}
+dl.read dd{margin:0;font-variant-numeric:tabular-nums;font-weight:500}
+dl.read dd small{color:var(--tx2);font-weight:400}
+
+/* overview diagram (like the display's "Diagram" page) */
+svg.dia{display:block;width:100%;max-width:820px;margin:8px 0 6px;background:var(--paper);
+  border:1px solid var(--line);border-radius:4px}
+svg.dia .dtx{fill:var(--tx);font-size:22px;font-variant-numeric:tabular-nums}
+svg.dia .ico{fill:var(--tx)}
+svg.dia .ico .hol{fill:none;stroke:var(--tx);stroke-width:3}
+svg.dia .ico .ln{fill:none;stroke:var(--tx);stroke-width:2}
+svg.dia .cab rect{stroke:#8d929c;stroke-width:1}
+svg.dia .cab .gap{fill:#3b3e44;stroke:none}
+svg.dia .cab .scr{fill:#f7f7f2;stroke:#6b6f78}
+svg.dia .cab .logo{fill:#1f3f7a;stroke:none}
+svg.dia .tank{fill:url(#gTank);stroke:#6b6f78;stroke-width:3}
+svg.dia .tankhi{fill:rgba(255,255,255,.3);stroke:none;pointer-events:none}
+svg.dia .ico.hot .r1,svg.dia .ico.hot .r2,svg.dia .ico.hot .r3{animation:ddrip 1.2s linear infinite both}
+svg.dia .ico.hot .r2{animation-delay:.4s} svg.dia .ico.hot .r3{animation-delay:.8s}
+@keyframes ddrip{0%{opacity:.3;transform:translateY(-4px)}40%{opacity:1}100%{opacity:.3;transform:translateY(4px)}}
+svg.dia .pipe{fill:none;stroke-width:9}
+svg.dia .sup{stroke:#d6402b} svg.dia .ret{stroke:#2a56d6}
+svg.dia .bout{stroke:#3d3fc4} svg.dia .bin{stroke:#4aa3df}
+/* moving highlight on the active circuit instead of a spinning wheel */
+svg.dia .flow{fill:none;stroke:rgba(255,255,255,.85);stroke-width:3.5;stroke-linecap:round;
+  stroke-dasharray:7 18;display:none;pointer-events:none}
+svg.dia .flow.on{display:inline;animation:dflow 1s linear infinite}
+svg.dia .flow.back{animation-direction:reverse}
+/* the brine and heating pipes always flow, as fast as their pump runs (--flow-t) */
+svg.dia .flow.brine.on,svg.dia .flow.heat.on{animation-duration:var(--flow-t,1s)}
+svg.dia .flow.still{animation-play-state:paused}
+@keyframes dflow{to{stroke-dashoffset:-25}}
+@media (prefers-reduced-motion: reduce){svg.dia .flow.on{animation:none}}
+svg.dia .rad{fill:url(#gRad);stroke:#6b6f78;stroke-width:5}
+svg.dia .fin{stroke:rgba(255,255,255,.5);stroke-width:1.5}
+svg.dia .gnd{fill:#c9a184}
+:root[data-theme=dark] svg.dia .gnd{fill:#6e5443}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.dia .gnd{fill:#6e5443}}
+
+/* buttons and fields */
+button.b,.set button{background:var(--paper);border:1px solid var(--field);border-radius:3px;
+  padding:4px 12px;cursor:pointer}
+button.b:hover,.set button:hover{border-color:var(--tx)}
+button.b:disabled{color:var(--tx2);border-color:var(--line);cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--paper)}
+button.pri:hover{filter:brightness(1.1)}
+button.pri:disabled{background:var(--accdim);border-color:var(--accdim);color:var(--paper);filter:none}
+button.warn{color:var(--red)}
+input,select{background:var(--paper);border:1px solid var(--field);border-radius:3px;padding:3px 6px}
+input:focus,select:focus{outline:2px solid var(--focus);outline-offset:0;border-color:var(--acc)}
+input:disabled,select:disabled{background:var(--bg);color:var(--tx2)}
+input[type=number]{width:5em;text-align:right}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0}
+.bar label{display:flex;gap:5px;align-items:center;color:var(--tx2);font-size:14px}
+.muted{color:var(--tx2)}
+
+/* tables */
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line2);vertical-align:middle}
+th{font-weight:500;color:var(--tx2);font-size:13px;border-bottom-color:var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* settings form */
+table.sets td.nm{width:50%}
+table.sets td.set{text-align:right;width:1%;padding-right:0}
+table.sets td.nm small{display:block;color:var(--tx2);font-size:12.5px}
+table.sets td.set{white-space:nowrap}
+.set .unit{display:inline-block;width:1.4em;text-align:left;color:var(--tx2);margin-left:4px}
+.set button{visibility:hidden;margin-right:8px;padding:2px 10px}
+.set .dirty{border-color:var(--amber);background:var(--dirty)}
+.set:has(.dirty) button{visibility:visible}
+table.sets td.rng{color:var(--tx2);font-size:13px;white-space:nowrap;text-align:center}
+.set .ro{margin-right:8px}
+.set select{width:5em}
+.ro{color:var(--tx2);font-size:13px}
+
+/* alarms */
+.alarmline{margin:10px 0 14px;padding:10px 14px;background:var(--alarmbg);border-left:3px solid var(--red)}
+.alarmline a{font-weight:600}
+.okline{margin:10px 0 12px;color:var(--tx2)}
+
+/* calendar */
+.calwrap{overflow-x:auto;margin:6px 0 4px}
+table.cal{width:auto;border-collapse:separate;border-spacing:2px;user-select:none;touch-action:none}
+table.cal th,table.cal td{border:0;padding:0;text-align:center;font-size:11px}
+table.cal td.h{width:21px;height:24px;background:var(--cell);cursor:pointer}
+table.cal td.h.on{background:var(--acc)}
+table.cal td.h.dirty{outline:2px solid var(--amber);outline-offset:-2px}
+table.cal td.d{color:var(--tx2);text-align:right;padding-right:8px;font-size:13px}
+
+/* bus log */
+#logList td{font-size:13px;padding-top:2px;padding-bottom:2px;white-space:nowrap}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.logbox{max-height:72vh;overflow:auto;border-top:1px solid var(--line)}
+.logbox th{position:sticky;top:0;background:var(--bg)}
+.bad{color:var(--red)}
+
+/* system */
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 24px;margin:0}
+dl.kv dt{color:var(--tx2)} dl.kv dd{margin:0}
+.wifiform{display:grid;grid-template-columns:max-content 260px;gap:8px 12px;align-items:center}
+.wifiform input{width:100%}
+#fwProg{width:260px;height:6px;vertical-align:middle;margin:6px 0}
+.allbox{max-height:70vh;overflow:auto}
+.allbox th{position:sticky;top:0;background:var(--bg)}
+
+dialog#pwDlg{border:1px solid var(--line);border-radius:4px;background:var(--paper);
+  color:var(--tx);padding:18px 20px;width:min(340px,92vw)}
+dialog#pwDlg::backdrop{background:rgba(0,0,0,.35)}
+dialog#pwDlg h3{margin:0 0 6px}
+dialog#pwDlg input[type=password]{width:100%;margin:6px 0 4px}
+dialog#pwDlg .bar{justify-content:flex-end;margin-bottom:0}
+#pwErr{color:var(--red);font-size:13px;min-height:1.2em;margin:2px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--toast);
+  color:#fff;border-radius:3px;padding:8px 16px;display:none;z-index:9;max-width:92vw;font-size:14px}
+#toast.err{background:var(--red)}
+
+@media (max-width:720px){
+  .top{padding:12px 14px}
+  .wrap{display:block}
+  nav#tabs{display:flex;overflow-x:auto;padding:0 8px;background:var(--paper);
+    border-bottom:1px solid var(--line);z-index:5}
+  nav#tabs button{width:auto;border-left:0;border-bottom:3px solid transparent;
+    padding:9px 10px;white-space:nowrap;gap:6px}
+  nav#tabs button.on{border-bottom-color:var(--acc)}
+  nav#tabs hr{display:none}
+  main{padding:4px 14px 30px}
+  table.sets td.nm{width:auto}
+}
+</style>
+</head>
+<body>
+<div class=top>
+  <b>Klimadan Nordic 10C</b>
+  <span id=summary>connecting…</span>
+  <span id=conn></span>
+  <button id=theme onclick="cycleTheme()" title="Light, dark or the system's setting"></button>
+</div>
+<div class=wrap>
+<nav id=tabs>
+  <button data-tab=overview>Overview</button>
+  <hr>
+  <button data-tab=heating>Heating</button>
+  <button data-tab=hotwater>Hot water</button>
+  <button data-tab=source>Brine</button>
+  <button data-tab=compressor>Compressor</button>
+  <button data-tab=aux>Auxiliary heat</button>
+  <button data-tab=sg>Smart grid</button>
+  <button data-tab=calendar>Calendar</button>
+  <hr>
+  <button data-tab=alarms>Alarms <span class=cnt id=almCnt hidden></span></button>
+  <button data-tab=log>Bus log</button>
+  <button data-tab=system>System</button>
+</nav>
+<main>
+
+<section class=tab id=t_overview>
+  <h2>Overview</h2>
+  <div id=alarmLine></div>
+  <!-- the display's "Diagram" page (klimadan-firmware ui/pages.c diagram_*), plus the hot
+       water tank on the left; outdoor, demand/output/COP/SCOP; heating and brine on the right -->
+  <svg class=dia viewBox="0 0 800 440" role=img aria-label="Heat pump diagram">
+    <defs>
+      <linearGradient id=gCab x1=0 x2=1>
+        <stop offset=0 stop-color="#c9ccd4"/><stop offset=.45 stop-color="#eef0f4"/>
+        <stop offset=1 stop-color="#b7bbc5"/></linearGradient>
+      <linearGradient id=gTank x1=0 x2=0 y1=0 y2=1>
+        <stop offset=0 id=dTankTopStop stop-color="#9aa0a6"/>
+        <stop offset=1 id=dTankBundStop stop-color="#9aa0a6"/></linearGradient>
+      <linearGradient id=gRad x1=0 x2=0 y1=0 y2=1>
+        <stop offset=0 id=dRadTopStop stop-color="#9aa0a6"/>
+        <stop offset=1 id=dRadBundStop stop-color="#9aa0a6"/></linearGradient>
+    </defs>
+    <g class=dtx>
+      <text x=168 y=78 text-anchor=end id=dUde>–</text>
+      <text x=168 y=160 text-anchor=end id=dVv>–</text>
+    </g>
+    <!-- drips while the heat pump makes hot water (status brugsvand), normal colour -->
+    <g class=ico id=dVvIco><title>Hot water</title>
+      <g transform="translate(0,88)">
+        <path d="M200 40 h8 v8 h-8z M188 64 a16 14 0 0 1 32 0z"/>
+        <g class=r1><circle cx=190 cy=74 r=2.2 /><circle cx=198 cy=74 r=2.2 /><circle cx=206 cy=74 r=2.2 /><circle cx=214 cy=74 r=2.2 /></g>
+        <g class=r2><circle cx=186 cy=83 r=2.2 /><circle cx=194 cy=83 r=2.2 /><circle cx=202 cy=83 r=2.2 /><circle cx=210 cy=83 r=2.2 /><circle cx=218 cy=83 r=2.2 /></g>
+        <g class=r3><circle cx=190 cy=92 r=2.2 /><circle cx=198 cy=92 r=2.2 /><circle cx=206 cy=92 r=2.2 /><circle cx=214 cy=92 r=2.2 /></g></g></g>
+    <g class=ico><title>Outdoor</title>
+      <g transform="translate(0,-88)">
+        <rect x=193 y=128 width=10 height=38 rx=5 class=hol />
+        <circle cx=198 cy=172 r=10 class=hol />
+        <rect x=196 y=142 width=4 height=30 /><circle cx=198 cy=172 r=6 />
+        <path d="M180 136 h8 M180 144 h8 M180 152 h8" class=ln />
+        <path d="M214 180 v-28 l26 -22 v50z"/></g></g>
+    <g class=dtx>
+      <text x=20 y=318>Heat demand</text><text x=250 y=318 text-anchor=end id=dBehov>–</text>
+      <text x=20 y=352>Heat output</text><text x=250 y=352 text-anchor=end id=dEff>–</text>
+      <text x=20 y=386>COP</text><text x=250 y=386 text-anchor=end id=dCop>–</text>
+      <text x=20 y=420>SCOP</text><text x=250 y=420 text-anchor=end id=dScop>–</text>
+    </g>
+    <!-- heat pump cabinet -->
+    <g class=cab>
+      <rect x=330 y=24 width=124 height=404 fill="url(#gCab)"/>
+      <rect x=458 y=24 width=66 height=404 fill="url(#gCab)"/>
+      <rect x=454 y=24 width=4 height=404 class=gap />
+      <rect x=470 y=86 width=42 height=26 class=scr />
+      <rect x=486 y=340 width=10 height=40 class=logo />
+    </g>
+    <!-- hot water tank to the left: charge flow runs while the heat pump makes hot water -->
+    <path d="M330 216 H256" class="pipe sup"/>
+    <path d="M330 268 H256" class="pipe ret"/>
+    <path d="M330 216 H256" class="flow hw"/>
+    <path d="M330 268 H256" class="flow hw back"/>
+    <rect x=164 y=190 width=92 height=96 rx=22 class=tank />
+    <rect x=176 y=202 width=12 height=72 rx=6 class=tankhi />
+    <text x=293 y=204 text-anchor=middle class=dtx id=dTankTop>–</text>
+    <text x=293 y=292 text-anchor=middle class=dtx id=dTankBund>–</text>
+    <!-- heating circuit: supply (red) and return (blue) to a radiator -->
+    <path d="M524 84 H648" class="pipe sup"/><path d="M524 132 H648" class="pipe ret"/>
+    <path d="M524 84 H648" class="flow heat"/>
+    <path d="M524 132 H648" class="flow heat back"/>
+    <text x=560 y=70 class=dtx id=dFrem>–</text>
+    <text x=560 y=160 class=dtx id=dRetur>–</text>
+    <rect x=648 y=50 width=140 height=110 rx=16 class=rad />
+    <path class=fin d="M668 64v82M680 64v82M692 64v82M704 64v82M716 64v82M728 64v82M740 64v82M752 64v82M764 64v82"/>
+    <!-- brine circuit: to and from the ground loop -->
+    <rect x=648 y=304 width=140 height=124 class=gnd />
+    <path d="M524 336 H756 a20 20 0 0 1 20 20 v20 a20 20 0 0 1 -20 20 H648" class="pipe bout"/>
+    <path d="M524 396 H648" class="pipe bin"/>
+    <path d="M524 336 H756 a20 20 0 0 1 20 20 v20 a20 20 0 0 1 -20 20 H648" class="flow brine"/>
+    <path d="M524 396 H648" class="flow brine back"/>
+    <text x=560 y=322 class=dtx id=dBrineUd>–</text>
+    <text x=560 y=424 class=dtx id=dBrineInd>–</text>
+  </svg>
+  <div class=tiles data-tab=overview></div>
+</section>
+
+<section class=tab id=t_heating>
+  <h2>Heating</h2>
+  <div class=tiles data-tab=heating></div>
+  <div class=setgroups data-tab=heating></div>
+</section>
+<section class=tab id=t_hotwater>
+  <h2>Hot water</h2>
+  <div class=tiles data-tab=hotwater></div>
+  <div class=setgroups data-tab=hotwater></div>
+</section>
+<section class=tab id=t_source>
+  <h2>Brine</h2>
+  <div class=tiles data-tab=source></div>
+  <div class=setgroups data-tab=source></div>
+</section>
+<section class=tab id=t_compressor>
+  <h2>Compressor</h2>
+  <div class=tiles data-tab=compressor></div>
+  <div class=setgroups data-tab=compressor></div>
+</section>
+<section class=tab id=t_aux>
+  <h2>Auxiliary heat</h2>
+  <div class=setgroups data-tab=aux></div>
+</section>
+
+<section class=tab id=t_sg>
+  <h2>Smart grid</h2>
+  <h3>Inputs</h3>
+  <table>
+    <tr><td>SG1</td><td id=sg1State class=muted>–</td>
+      <td class=num><button class=b id=sg1Btn onclick="setSG('sg1')">–</button></td></tr>
+    <tr><td>SG2</td><td id=sg2State class=muted>–</td>
+      <td class=num><button class=b id=sg2Btn onclick="setSG('sg2')">–</button></td></tr>
+  </table>
+  <p class=note id=sgNote hidden>This board has no relays; SG1 and SG2 can only be
+    switched from the bridge PCB.</p>
+  <div class=setgroups data-tab=sg></div>
+</section>
+
+<section class=tab id=t_calendar>
+  <h2>Calendar</h2>
+  <div class=bar>
+    <select id=calSel onchange="renderCal()">
+      <option value=1>Block the heat pump</option>
+      <option value=2>No hot water</option>
+      <option value=3>Lower the heating curve</option>
+    </select>
+    <button class=b onclick="calRefresh()">Read again</button>
+    <span class=muted>Calendars are <span id=calUse>–</span></span>
+    <button class=b id=calUseBtn onclick="calToggleUse()">–</button>
+  </div>
+  <div class=calwrap><table class=cal id=calGrid></table></div>
+  <div class=bar>
+    <button onclick="calSave()" id=calSaveBtn class="b pri">Save</button>
+    <button class=b onclick="calDiscard()">Undo changes</button>
+    <span id=calInfo class=muted></span>
+  </div>
+  <p class=note>Click or drag across the hours. Changed hours are outlined until saved.</p>
+  <div class=setgroups data-tab=calendar></div>
+</section>
+
+<section class=tab id=t_alarms>
+  <h2>Alarms</h2>
+  <h3>Active</h3>
+  <table>
+    <thead><tr><th class=num style="width:4em">Code</th><th>Alarm</th><th>Type</th><th></th></tr></thead>
+    <tbody id=almActive></tbody></table>
+  <div class=bar><button class="b warn" onclick="resetAlarm(null)">Reset all</button>
+    <span class=muted>The heat pump refuses a reset for about two minutes after an alarm.</span></div>
+  <h3>Last 10 events</h3>
+  <table>
+    <thead><tr><th class=num style="width:4em">Code</th><th>Alarm</th><th>Date</th></tr></thead>
+    <tbody id=algRows></tbody></table>
+  <div class=bar>
+    <button class=b id=algFetch onclick="doFetchLog()">Read again</button>
+    <button class="b warn" onclick="doClearLog()">Clear log</button>
+  </div>
+</section>
+
+<section class=tab id=t_log>
+  <h2>Bus log</h2>
+  <div class=bar>
+    <label><input type=checkbox id=logStream onchange="toggleLogStream()"> Live</label>
+    <label><input type=checkbox id=logPause> Pause</label>
+    <input type=text id=logFilter placeholder="Filter, e.g. D 02" style="width:180px" oninput="renderLog()">
+    <button class=b onclick="reloadLog()">Reload</button>
+    <span class=muted id=logInfo></span>
+  </div>
+  <div class=logbox><table><thead><tr><th>Time</th><th>From</th><th>Frame</th><th>Hex</th></tr></thead>
+    <tbody id=logList></tbody></table></div>
+</section>
+
+<section class=tab id=t_system>
+  <h2>System</h2>
+  <h3>Bridge</h3>
+  <dl class=kv id=sysInfo></dl>
+  <div class=setgroups data-tab=system></div>
+  <h3>Firmware update</h3>
+  <p class=lead id=fwInfo>–</p>
+  <form class=wifiform onsubmit="uploadFirmware();return false">
+    <label for=fwFile>Firmware image</label>
+    <input type=file id=fwFile accept=".bin,application/octet-stream">
+    <span></span><div><button class="b pri" id=fwUpBtn>Upload and restart</button></div>
+  </form>
+  <progress id=fwProg max=1 value=0 hidden></progress>
+  <p class=note>The <span class=mono>klimadan-nordic-modbus-bridge.bin</span> from a release
+    (or the browser flasher's <span class=mono>firmware.zip</span>). The bridge writes it
+    to the spare slot, checks it and restarts into it. Only in <b>bypass</b> mode: writing
+    flash briefly stalls the bus task, which would break the display link in bridge mode.
+    If the new image does not start, the previous one returns automatically. Settings,
+    Wi-Fi and the password are kept.</p>
+  <h3>Password</h3>
+  <p class=lead id=pwInfo>–</p>
+  <form class=wifiform onsubmit="savePassword();return false">
+    <label for=pwNew>New password</label><input type=password id=pwNew maxlength=63 autocomplete=new-password>
+    <label for=pwNew2>Repeat</label><input type=password id=pwNew2 maxlength=63 autocomplete=new-password>
+    <span></span><div class=bar style="margin:0"><button class="b pri" id=pwSetBtn>Set password</button>
+      <button type=button class="b warn" id=pwDelBtn onclick="removePassword()" hidden>Remove password</button>
+      <button type=button class=b id=pwForgetBtn onclick="forgetPassword()" hidden>Sign out</button></div>
+  </form>
+  <p class=note>With a password, changing settings, resetting alarms, the calendars,
+    SG1/SG2 and Wi-Fi ask for it once per browser session. Reading values stays open.
+    Forgotten password: flash the bridge with "Erase device" in the flasher (this also
+    clears the Wi-Fi setup).</p>
+  <h3>Wi-Fi</h3>
+  <p class=lead id=wifiInfo></p>
+  <form class=wifiform onsubmit="saveWifi();return false">
+    <label for=wSsid>Network</label><input type=text id=wSsid maxlength=32>
+    <label for=wPass>Password</label><input type=password id=wPass maxlength=63 autocomplete=new-password>
+    <span></span><div><button class="b pri">Save and restart</button></div>
+  </form>
+  <p class=note>If the bridge can't join the network, it opens its own network,
+    <i>klimadan-nordic-modbus-bridge</i>, after a minute. Connect to that and open this page again.</p>
+  <h3>All settings</h3>
+  <div class=bar>
+    <label><input type=checkbox id=onlySet checked onchange="renderActive()"> Hide settings not read yet</label>
+    <button class=b onclick="doRefresh()">Read all again</button>
+  </div>
+  <div class=allbox id=allSettings></div>
+</section>
+
+</main>
+</div>
+<div id=toast></div>
+<dialog id=pwDlg>
+  <form method=dialog onsubmit="pwSubmit(event)">
+    <h3>Password</h3>
+    <p class=lead style="margin:0">Changes on this bridge are password protected.</p>
+    <input type=password id=pwIn autocomplete=current-password>
+    <div id=pwErr></div>
+    <label class=muted style="display:flex;gap:6px;align-items:center;font-size:14px">
+      <input type=checkbox id=pwKeep> Remember on this device</label>
+    <div class=bar><button type=button class=b onclick="pwCancel()">Cancel</button>
+      <button class="b pri">OK</button></div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+/* ================= theme: auto (system) / light / dark, kept in localStorage ========== */
+const THEMES = ["auto", "light", "dark"];
+function applyTheme() {
+  let t = "auto";
+  try { t = localStorage.getItem("theme") || "auto"; } catch (e) { }
+  if (t === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("theme").textContent =
+    t === "auto" ? "Theme: system" : t === "dark" ? "Theme: dark" : "Theme: light";
+}
+function cycleTheme() {
+  let t = "auto";
+  try { t = localStorage.getItem("theme") || "auto"; } catch (e) { }
+  t = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
+  try { localStorage.setItem("theme", t); } catch (e) { }
+  applyTheme();
+}
+applyTheme();
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+/* the API sends real numbers (API.md); d only sets the decimals shown */
+function dec(v, d) { return v === null || v === undefined ? "–" : Number(v).toFixed(d); }
+/* blue at lo, red at hi; gamma > 1 keeps the cool end blue */
+function scaleColor(t, lo, hi, gamma) {
+  if (t === null || t === undefined) return "#9aa0a6";
+  const f = Math.max(0, Math.min(1, (t - lo) / ((hi - lo) || 1)));
+  const g = Math.pow(f, gamma === undefined ? 1 : gamma);
+  const a = [42, 86, 214], b = [214, 64, 43];
+  return "rgb(" + a.map((x, i) => Math.round(x + (b[i] - x) * g)).join(",") + ")";
+}
+/* the bottom leans blue only when the top is warmer; equal ends stay one colour */
+function bottomColor(top, bottom, lo, hi, maxGamma) {
+  if (bottom === null || bottom === undefined) return "#9aa0a6";
+  if (top === null || top === undefined || top <= bottom) return scaleColor(bottom, lo, hi);
+  const max = maxGamma === undefined ? 3 : maxGamma;
+  return scaleColor(bottom, lo, hi, 1 + (max - 1) * Math.min(1, (top - bottom) / 5));
+}
+function toast(msg, err) {
+  const t = $("toast");
+  t.textContent = msg; t.className = err ? "err" : ""; t.style.display = "block";
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 4000);
+}
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function pad(x) { return x < 10 ? "0" + x : "" + x; }
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ================= shared state ================= */
+let st = null;              /* last state (JSON) */
+let settings = null;        /* last settings (JSON) */
+let alarmLog = null;        /* last alarm log (JSON) */
+let jobs = [];              /* last job feed (JSON) */
+let setNames = null;        /* index -> {code, dk, en, unit} from settings.csv */
+let almCodes = null;        /* code  -> {name, kind} from alarm_codes.csv */
+let logRing = [];           /* bus frames in memory for the log tab */
+let logNextSeq = 0;         /* no /api/log rows fetched beyond this */
+let logReloadStarted = false;
+
+/* readings per tab: [title, [[key, label, unit (default °C)], ...]];
+ * units per API.md /api/state */
+const TILES = {
+  overview: [
+    /* the rest is in the diagram above */
+    ["", [["oensket_fremloeb", "Desired supply"],
+          ["kompressor_hastighed", "Compressor", "rpm"],
+          ["varmepumpe_hastighed", "Circulation pump", "%"],
+          ["koldpumpe_hastighed", "Brine pump", "%"]]]],
+  heating: [
+    ["", [["varme_frem", "Supply"], ["varme_retur", "Return"],
+          ["oensket_fremloeb", "Desired supply"], ["behov", "Heat demand", ""],
+          ["varmepumpe_hastighed", "Circulation pump", "%"],
+          ["system_frem", "System supply"], ["ude", "Outdoor"]]]],
+  hotwater: [
+    ["", [["vv", "Hot water"], ["vv_top", "Tank top"], ["vv_bund", "Tank bottom"]]]],
+  source: [
+    ["", [["brine_frem", "Brine in"], ["brine_retur", "Brine out"],
+          ["koldpumpe_hastighed", "Brine pump", "%"]]]],
+  compressor: [
+    ["Refrigerant", [["sugeroer", "Suction line"], ["vaeske", "Liquid line"],
+                     ["trykroer", "Discharge line"],
+                     ["tryk_1", "Evaporating pressure", "bar"],
+                     ["tryk_2", "Condensing pressure", "bar"],
+                     ["fordampning_temp", "Evaporation"],
+                     ["kondensering_temp", "Condensation"],
+                     ["overhedning", "Superheat", "K"],
+                     ["komp_overhedning", "Compressor superheat", "K"],
+                     ["exv_aabning", "Expansion valve", "%"]]],
+    ["Compressor and inverter", [["kompressor_hastighed", "Speed", "rpm"],
+                                 ["kompressor_stroem", "Compressor current", "A"],
+                                 ["inverter_stroem", "Inverter current", "A"],
+                                 ["inverter_ipm_temp", "Inverter IPM"],
+                                 ["inverter_motor_temp", "Inverter/motor"],
+                                 ["sec_status", "SEC status", ""],
+                                 ["hastighed_status", "Speed status", ""],
+                                 ["drev_status", "Drive status", ""],
+                                 ["drev_hast_status", "Drive speed status", ""]]]],
+};
+
+/* settings per tab: [title, [setting index, ...]] (index = /api/settings array index,
+ * names from settings.csv; grouped by the display's parameter menus pPAR_x) */
+const SET_GROUPS = {
+  heating: [["Settings", [10, 11, 21, 22, 23, 12, 13, 14, 15, 16, 29]],
+            ["Circulation pump", [85, 86, 87, 88, 89, 90, 95, 96]]],
+  hotwater: [["Settings", [65, 66, 67, 68, 69, 71, 72, 73, 74]],
+             ["Anti-legionella", [75, 76, 77, 78, 79]]],
+  source: [["Settings", [27, 28]],
+           ["Brine pump", [92, 93, 94, 97, 98]]],
+  compressor: [["Heat pump settings", [25, 26, 30, 31, 32, 33, 34, 36]],
+               ["Speed limits", [17, 19]]],
+  aux: [["Immersion heater", [40, 41, 42, 43, 44, 45]],
+        ["External heater", [50, 51, 52, 53, 54, 55, 56, 57]]],
+  sg: [["Settings", [2, 3, 38, 39]],
+       ["Hot water in Smart grid modes", [80, 81, 82, 83]]],
+  calendar: [["Settings", [35, 37]]],
+  system: [["General", [0, 1]],
+           ["Manual operation", [100, 101, 102]]],
+};
+
+/* ================= tabs ================= */
+const TAB_IDS = [...document.querySelectorAll("#tabs button")].map(b => b.dataset.tab);
+let tab = "overview";
+function selectTab(t, push) {
+  if (!TAB_IDS.includes(t)) t = "overview";
+  tab = t;
+  document.querySelectorAll("#tabs button").forEach(b =>
+    b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll("section.tab").forEach(s =>
+    s.classList.toggle("on", s.id === "t_" + t));
+  if (push && location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
+  renderActive();
+  if (t === "log") renderLog();
+}
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]");
+  if (b) selectTab(b.dataset.tab, true);
+});
+window.addEventListener("hashchange", () => selectTab(location.hash.slice(1), false));
+
+/* renders what the active tab shows (the hidden tabs are rendered when opened) */
+function renderActive() {
+  if (tab === "overview") renderDiagram();
+  renderTiles();
+  renderSetGroups(tab);
+  if (tab === "sg") renderSG();
+  if (tab === "calendar") renderCal();
+  if (tab === "system") { renderSystem(); renderAllSettings(); }
+}
+
+/* ================= readings ================= */
+function valDec(key) {
+  if (["kompressor_hastighed", "varmepumpe_hastighed", "koldpumpe_hastighed",
+       "sec_status", "hastighed_status", "drev_status", "drev_hast_status"].includes(key)) {
+    return 0;                 /* the display shows whole rpm, whole percent, codes */
+  }
+  if (["exv_aabning", "overhedning", "fordampning_temp", "komp_overhedning",
+       "kondensering_temp", "inverter_stroem", "kompressor_stroem", "inverter_ipm_temp",
+       "inverter_motor_temp"].includes(key)) {
+    return 2;                 /* 'G' 18 read-outs, two decimals as on the display */
+  }
+  return ["tryk_1", "tryk_2", "cop", "scop", "varmeeffekt"].includes(key) ? 2 : 1;
+}
+/* the overview diagram, formatted as the display's diagram page (ui/pages.c
+ * diagram_refresh): temperatures with one decimal, demand as the board's whole number
+ * (status10[2], behov x10), kW/COP/SCOP with one decimal */
+function renderDiagram() {
+  if (!st) return;
+  const v = st.values || {};
+  const has = k => v[k] !== null && v[k] !== undefined;
+  const t = k => has(k) ? dec(v[k], 1) + "°" : "–";
+  $("dVv").textContent = t("vv");
+  $("dUde").textContent = t("ude");
+  $("dTankTop").textContent = t("vv_top");
+  $("dTankBund").textContent = t("vv_bund");
+  $("dFrem").textContent = t("varme_frem");
+  $("dRetur").textContent = t("varme_retur");
+  $("dBrineUd").textContent = t("brine_retur");
+  $("dBrineInd").textContent = t("brine_frem");
+  $("dBehov").textContent = has("behov") ? String(Math.round(v.behov * 10)) : "–";
+  $("dEff").textContent = has("varmeeffekt") ? dec(v.varmeeffekt, 1) + " kW" : "–";
+  $("dCop").textContent = has("cop") ? dec(v.cop, 1) : "–";
+  $("dScop").textContent = has("scop") ? dec(v.scop, 1) : "–";
+  /* the tank's red end is the hot water stop temperature */
+  const stopRow = setRow(68);
+  const tankMax = stopRow ? stopRow.v : 60;
+  const tankTop = has("vv_top") ? v.vv_top : v.vv;
+  const tankBottom = has("vv_bund") ? v.vv_bund : v.vv;
+  $("dTankTopStop").setAttribute("stop-color", scaleColor(tankTop, 10, tankMax));
+  $("dTankBundStop").setAttribute("stop-color", bottomColor(tankTop, tankBottom, 10, tankMax));
+  /* the radiator's scale is centred on the desired supply, so at or above it is red */
+  const desired = has("oensket_fremloeb") ? v.oensket_fremloeb : null;
+  const radLo = desired === null ? 10 : desired - 4;
+  const radHi = desired === null ? 60 : desired + 4;
+  const radTop = has("varme_frem") ? v.varme_frem : v.varme_retur;
+  const radBottom = has("varme_retur") ? v.varme_retur : v.varme_frem;
+  $("dRadTopStop").setAttribute("stop-color", scaleColor(radTop, radLo, radHi));
+  $("dRadBundStop").setAttribute("stop-color", bottomColor(radTop, radBottom, radLo, radHi, 1.25));
+  /* the tank's pipes flow while the heat pump makes hot water; the central heating
+   * and brine pipes always flow, at the circulation and brine pump's speed */
+  const hotwater = (st.status && st.status.name) === "brugsvand";
+  document.querySelectorAll("svg.dia .flow.hw").forEach(n => n.classList.toggle("on", hotwater));
+  paceFlow(document.querySelectorAll("svg.dia .flow.heat"),
+           has("varmepumpe_hastighed") ? v.varmepumpe_hastighed : null);
+  paceFlow(document.querySelectorAll("svg.dia .flow.brine"),
+           has("koldpumpe_hastighed") ? v.koldpumpe_hastighed : null);
+  $("dVvIco").classList.toggle("hot", hotwater);
+}
+/* 50 % is a turn of the dashes a second, 100 % twice that, 0 % stands still; without
+ * the pump's speed the pipe moves at 50 %'s pace (as the Home Assistant card) */
+function paceFlow(nodes, pct) {
+  const t = pct === null ? 1 : pct > 0 ? Math.max(0.3, Math.min(5, 50 / pct)) : 0;
+  const d = (t || 1).toFixed(2) + "s";
+  nodes.forEach(n => {
+    n.classList.add("on");
+    n.classList.toggle("still", t === 0);
+    if (n.style.getPropertyValue("--flow-t") !== d) n.style.setProperty("--flow-t", d);
+  });
+}
+function renderTiles() {
+  const box = document.querySelector(".tiles[data-tab='" + tab + "']");
+  if (!box || !st) return;
+  const v = st.values || {};
+  box.innerHTML = (TILES[tab] || []).map(([title, tbl]) => {
+    const t = [];
+    for (const [k, label, unit] of tbl) {
+      if (v[k] === null || v[k] === undefined) continue;
+      const u = unit === undefined ? "°C" : unit;
+      t.push("<div><dt>" + esc(label) + "</dt><dd>" + dec(v[k], valDec(k)) +
+             (u ? " <small>" + u + "</small>" : "") + "</dd></div>");
+    }
+    return t.length ? (title ? "<h3>" + esc(title) + "</h3>" : "") +
+                      "<dl class=read>" + t.join("") + "</dl>" : "";
+  }).join("");
+  if (tab === "compressor" && st.raw && st.raw.age_s && st.raw.age_s.g18 !== undefined) {
+    const a = st.raw.age_s.g18;
+    box.insertAdjacentHTML("beforeend", "<p class=note>These values only update while the " +
+      "display shows its read-out pages 3 and 4" +
+      (a < 0 ? "; none seen yet." : " (last " + a + " s ago).") + "</p>");
+  }
+}
+
+/* ================= state push: top bar, overview, alarms ================= */
+/* a timeout whose reply still arrived is "late" (the value is used); only the
+ * rest are lost */
+function busLine(b) {
+  const late = b.late | 0, lost = Math.max(0, (b.timeouts | 0) - late);
+  return (b.frames_tft | 0) + " frames from the display, " + (b.frames_board | 0) +
+    " from the heat pump; " + (b.sent | 0) + " sent, " + (b.replies | 0) + " replies, " +
+    late + " late (still used), " + lost + " lost" + (b.bad_crc ? ", " + b.bad_crc + " bad CRC" : "") +
+    (b.collisions ? ", " + b.collisions + " collisions" : "") +
+    (b.failsafe ? ", " + b.failsafe + " failsafe" : "") +
+    (b.junk ? ", " + b.junk + " junk bytes" : "");
+}
+function renderState() {
+  if (!st) return;
+  const v = st.values || {};
+  const sname = st.status && st.status.name ? st.status.name : "";
+  const lost = sname === "noConnection";
+  const parts = [];
+  if (sname && !lost) parts.push("<strong>" + esc(cap(sname)) + "</strong>");
+  if (v.ude !== undefined && v.ude !== null) parts.push("outdoor " + dec(v.ude, 1) + " °C");
+  if (v.varme_frem !== undefined && v.varme_frem !== null) parts.push("supply " + dec(v.varme_frem, 1) + " °C");
+  if (v.vv !== undefined && v.vv !== null) parts.push("hot water " + dec(v.vv, 1) + " °C");
+  $("summary").innerHTML = parts.join(" · ") || "–";
+  const ap = st.wifi && st.wifi.ap;
+  const c = $("conn");
+  if (lost) { c.textContent = "No connection to the heat pump"; c.className = "bad"; }
+  else if (ap) { c.textContent = "Setup network active"; c.className = "bad"; }
+  else { c.textContent = ""; c.className = ""; }
+  renderAlarms();
+  renderActive();
+}
+function almName(n) { return almCodes && almCodes[n + 1] ? almCodes[n + 1].name : ""; }
+let almKey = null;
+function renderAlarms() {
+  const acts = (st.alarms && st.alarms.active) || [];
+  $("alarmLine").innerHTML = !st.alarms ? "" : acts.length ?
+    "<div class=alarmline>" + (acts.length === 1 ? "1 active alarm: " : acts.length +
+      " active alarms: ") + esc(acts.slice(0, 4).map(n => (n + 1) + " " + almName(n)).join(", ")) +
+    (acts.length > 4 ? ", …" : "") + " <a href=#alarms>Show</a></div>"
+    : "<p class=okline>No active alarms.</p>";
+  $("almCnt").hidden = !acts.length;
+  $("almCnt").textContent = acts.length;
+  const key = acts.join(",");
+  if (key === almKey) return;          /* keeps the reset buttons stable */
+  almKey = key;
+  $("almActive").innerHTML = acts.length ? acts.map(n =>
+    "<tr><td class=num>" + (n + 1) + "</td><td>" + esc(almName(n)) + "</td>" +
+    "<td class=muted>" + esc(almCodes && almCodes[n + 1] ? almCodes[n + 1].kind : "") + "</td>" +
+    "<td class=num><button class=b onclick='resetAlarm(" + n + ")'>Reset</button></td></tr>").join("")
+    : "<tr><td colspan=4 class=muted>None</td></tr>";
+}
+
+/* ================= settings tables ================= */
+/* One builder for every settings table. The table is rebuilt only when its rows or
+ * their kind change; the bridge pushes settings every second or two (the TFT's round
+ * robin) and those updates only go into the cells. A field being edited (focused, or
+ * changed and not yet saved) is left alone. Row ids are "<table id>_<index>", so a
+ * setting can sit in a tab and in "All settings". The Save button shows once the
+ * field differs (CSS: .dirty ~ button). */
+const setTableKeys = {};
+function setRow(i) {
+  const row = settings && settings.settings ? settings.settings[i] : null;
+  return row && row.age_s >= 0 ? row : null;
+}
+/* option labels of the list settings (raw value -> label): klimadan-firmware
+ * docs/analysis/ui.md §5.3, labels g_20000078[base + k] with base 0x1E (setting 0),
+ * 0x22 (1), 0x26 (0x0B, 0x42), 0x29 (0x15), 0x2E (0x56); a list ends where the next
+ * starts. EN texts from docs/analysis/texts.csv. The display shows these only for type 9
+ * rows, and so does this page; any other type stays a number. */
+const CURVE_OPTS = ["HP", "HP + EL", "EL"];
+const SET_OPTIONS = {
+  0: ["Off", "Auto", "Emergency heating", "Manual"],
+  1: ["NORDIC 10C", "NORDIC 10S", "NORDIC 16C", "NORDIC 16S"],
+  11: CURVE_OPTS,
+  66: CURVE_OPTS,
+  21: ["Manual setting", "Radiator", "Floor, wood", "Floor, stone", "Radiator/floor mix"],
+  86: ["Fixed RPM", "Auto"],
+};
+function optLabel(i, v) {
+  const o = SET_OPTIONS[i];
+  return o && o[v] ? o[v] : null;
+}
+/* the display's scaling per type (klimadan-firmware docs/analysis/ui.md §5.3): shown =
+ * (raw - off) * mul, and one +/- step is one raw step. Types 10..19 and setting 0x17
+ * show one decimal place; the other types are shown raw. */
+const TYPE_SCALE = { 2: [0, 5], 3: [0, 10], 4: [0, 30], 5: [100, 1], 6: [100, 5] };
+function scaleOf(row, i) {
+  if (i === 23) return [100, 0.1];                 /* outdoor sensor offset (type 5) */
+  if (row.type >= 10 && row.type <= 19) return [0, 0.1];
+  return TYPE_SCALE[row.type] || [0, 1];
+}
+function toShown(row, i, raw) {
+  const [o, m] = scaleOf(row, i);
+  return m < 1 ? Math.round((raw - o) * m * 10) / 10 : (raw - o) * m;
+}
+function toRaw(row, i, shown) {          /* null when shown is not a whole raw step */
+  const [o, m] = scaleOf(row, i), steps = Math.round(shown / m);
+  return Math.abs(steps * m - shown) < 1e-6 ? steps + o : null;
+}
+function rowKind(row, i) {
+  if (!row) return "n";                               /* not read yet */
+  if (row.type === 21) return "r";                    /* 16-bit: refused for writes */
+  if (row.type === 9 && SET_OPTIONS[i]) return "l";   /* list with known labels */
+  if (row.type === 8) return "b";                     /* ON/OFF (ui.md §5.3) */
+  return row.min === 0 && row.max === 1 ? "b" : "w";  /* on/off or number */
+}
+function setName(i) {
+  const m = setNames && setNames[i];
+  if (!m) return { en: "Setting " + i, dk: "" };
+  const en = m.en && m.en !== m.code ? m.en : m.dk;
+  return { en: en || "Setting " + i, dk: m.dk && m.dk !== en ? m.dk : "", unit: m.unit };
+}
+function renderSetTable(tid, box, list, full) {
+  if (!box) return;
+  const key = list.map(i => i + rowKind(setRow(i), i)).join(",");
+  if (setTableKeys[tid] !== key || !box.firstChild) {
+    setTableKeys[tid] = key;
+    box.innerHTML = "<table class=sets>" + (full ? "<thead><tr><th class=num>#</th>" +
+      "<th>Setting</th><th style='text-align:center'>Range</th><th class=num>Read</th>" +
+      "<th style='text-align:right'>Value</th></tr></thead>" : "") +
+      "<tbody>" + list.map(i => {
+        const id = tid + "_" + i, k = rowKind(setRow(i), i), n = setName(i);
+        let ctl;
+        if (k === "l") {              /* options are filled below from the board's min/max */
+          ctl = "<select id=sv_" + id + " onchange='this.classList.add(\"dirty\")'></select>" +
+                "<span class=unit></span>";
+        } else if (k === "b") {
+          ctl = "<select id=sv_" + id + " onchange='this.classList.add(\"dirty\")'>" +
+                "<option value=0>Off</option><option value=1>On</option></select><span class=unit></span>";
+        } else {
+          ctl = "<input type=number id=sv_" + id + (k === "w" ?
+                " onkeydown='setKey(event,\"" + tid + "\"," + i + ")'" +
+                " oninput='this.classList.add(\"dirty\")'>" : " disabled>") +
+                "<span class=unit>" + esc(n.unit || "") + "</span>";
+        }
+        if (k === "b" || k === "w" || k === "l") {
+          ctl = "<button id=sb_" + id + " onclick='setSetting(\"" + tid + "\"," + i + ")'>Save</button>" + ctl;
+        } else if (k === "r") {
+          ctl = "<span class=ro>read only</span>" + ctl;
+        }
+        return "<tr>" + (full ? "<td class='num muted'>" + i + "</td>" : "") +
+          "<td class=nm><label for=sv_" + id + ">" + esc(n.en) + "</label>" +
+          (n.dk ? "<small>" + esc(n.dk) + "</small>" : "") + "</td>" +
+          "<td class=rng id=sm_" + id + "></td>" +
+          (full ? "<td class='num muted' id=sa_" + id + "></td>" : "") +
+          "<td class=set>" + ctl + "</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+  for (const i of list) {
+    const id = tid + "_" + i, row = setRow(i), inp = $("sv_" + id), age = $("sa_" + id);
+    if (!row) {
+      inp.value = ""; inp.disabled = true;
+      $("sm_" + id).textContent = "not read yet";
+      if (age) age.textContent = "";
+      continue;
+    }
+    const k = rowKind(row, i);
+    if (k === "l" && inp.dataset.opts !== row.min + "-" + row.max + "-" + row.v) {
+      /* only the board's range is offered; the current value is kept even if outside it */
+      const cur = inp.classList.contains("dirty") ? inp.value : String(row.v), vals = [];
+      for (let v = row.min; v <= row.max; v++) vals.push(v);
+      if (!vals.includes(row.v)) vals.push(row.v);
+      inp.innerHTML = vals.map(v => "<option value=" + v + ">" + v + " · " +
+        esc(optLabel(i, v) || "unknown") + "</option>").join("");
+      inp.value = cur;
+      inp.dataset.opts = row.min + "-" + row.max + "-" + row.v;
+    }
+    const num = inp.type === "number";
+    if (document.activeElement !== inp && !inp.classList.contains("dirty")) {
+      inp.value = num ? toShown(row, i, row.v) : row.v;
+    }
+    if (num) {
+      inp.min = toShown(row, i, row.min); inp.max = toShown(row, i, row.max); inp.step = scaleOf(row, i)[1];
+    }
+    $("sm_" + id).textContent = k === "b" ? "" :
+      (num ? toShown(row, i, row.min) + "–" + toShown(row, i, row.max) : row.min + "–" + row.max);
+    if (age) age.textContent = row.age_s + " s ago";
+  }
+}
+function renderSetGroups(t) {
+  const box = document.querySelector(".setgroups[data-tab='" + t + "']");
+  const groups = SET_GROUPS[t];
+  if (!box || !groups || !settings) return;
+  if (!box.firstChild) {
+    box.innerHTML = groups.map(([title], g) =>
+      "<h3>" + esc(title) + "</h3><div id=sg_" + t + g + "></div>").join("");
+  }
+  groups.forEach(([, list], g) => renderSetTable(t + g, $("sg_" + t + g), list, false));
+}
+function renderAllSettings() {
+  if (!settings || !setNames) return;
+  const list = [];
+  settings.settings.forEach((row, i) => {
+    if (!row) return;
+    if ($("onlySet").checked && row.age_s < 0) return;
+    /* "--": the display has no name for it; 27 unused slots (klimadan-firmware ui.md §5.5) */
+    if (setNames[i] && setNames[i].code === "--") return;
+    list.push(i);
+  });
+  renderSetTable("all", $("allSettings"), list, true);
+}
+function setKey(e, tid, i) {
+  if (e.key === "Enter") { setSetting(tid, i); }
+  else if (e.key === "Escape") {            /* back to the board's value */
+    const inp = $("sv_" + tid + "_" + i), row = setRow(i);
+    inp.classList.remove("dirty");
+    if (row) inp.value = inp.type === "number" ? toShown(row, i, row.v) : row.v;
+    inp.blur();
+    e.preventDefault();
+  }
+}
+async function setSetting(tid, i) {
+  const inp = $("sv_" + tid + "_" + i), btn = $("sb_" + tid + "_" + i);
+  const row = setRow(i), name = setName(i).en, num = inp.type === "number";
+  if (!row) { toast(name + " hasn't been read from the heat pump yet", true); return; }
+  const shown = Number(inp.value);
+  if (inp.value.trim() === "" || !Number.isFinite(shown)) {
+    toast(name + ": enter a number", true); return;
+  }
+  /* number fields hold the display's scaled value; the board stores the raw one */
+  const v = num ? toRaw(row, i, shown) : shown;
+  if (v === null) { toast(name + " goes in steps of " + scaleOf(row, i)[1], true); return; }
+  if (v < row.min || v > row.max) {
+    toast(name + " must be between " + (num ? toShown(row, i, row.min) : row.min) + " and " +
+          (num ? toShown(row, i, row.max) : row.max), true);
+    return;
+  }
+  if (v === row.v) { inp.classList.remove("dirty"); return; }
+  btn.disabled = true;
+  const ok = await postWait("/api/setting", { i: i, v: v });
+  btn.disabled = false;
+  const lbl = rowKind(row, i) === "l" && optLabel(i, v) ? " (" + optLabel(i, v) + ")" : "";
+  toast(ok.ok ? name + " set to " + (num ? shown : v) + lbl : name + ": " + ok.text, !ok.ok);
+  if (ok.ok) {
+    inp.classList.remove("dirty");          /* the next push shows the board's echo */
+    inp.blur();
+  }
+}
+
+/* ================= calendars ('D' 64/65) ================= */
+/* 3 calendars x 7 days, bit h = hour h, day 0 = Monday */
+const CAL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+let calEdit = null;          /* 21 masks being edited; null = show the board's */
+let calPaint = null;         /* while dragging: the value painted into cells */
+function calBase() { return (settings && settings.calendar) || []; }
+function calNow() { return calEdit || calBase(); }
+function renderCal() {
+  const c = parseInt($("calSel").value, 10), base = calBase(), cur = calNow();
+  let h = "<tr><th></th>";
+  for (let hr = 0; hr < 24; hr++) { h += "<th>" + String(hr).padStart(2, "0") + "</th>"; }
+  h += "</tr>";
+  for (let d = 0; d < 7; d++) {
+    const n = (c - 1) * 7 + d, m = cur[n] >>> 0, b = base[n] >>> 0;
+    h += "<tr><td class=d>" + CAL_DAYS[d] + "</td>";
+    for (let hr = 0; hr < 24; hr++) {
+      const on = (m >>> hr) & 1, dirty = on !== ((b >>> hr) & 1);
+      h += "<td class='h" + (on ? " on" : "") + (dirty ? " dirty" : "") +
+           "' data-n=" + n + " data-h=" + hr + "></td>";
+    }
+    h += "</tr>";
+  }
+  $("calGrid").innerHTML = h;
+  const use = setRow(35);
+  $("calUse").textContent = use ? (use.v ? "on" : "off") : "unknown";
+  $("calUseBtn").textContent = use && use.v ? "Turn off" : "Turn on";
+  $("calUseBtn").disabled = !use;
+  const changed = calChanged().length;
+  const age = st && st.raw && st.raw.age_s ? st.raw.age_s.calendar : -1;
+  $("calSaveBtn").disabled = !changed;
+  $("calInfo").textContent = changed ? changed + (changed === 1 ? " day" : " days") + " changed" :
+    (age === undefined || age < 0 ? "Not read from the heat pump yet." : "");
+}
+function calChanged() {
+  if (!calEdit) return [];
+  const base = calBase(), out = [];
+  for (let n = 0; n < 21; n++) { if ((calEdit[n] >>> 0) !== (base[n] >>> 0)) out.push(n); }
+  return out;
+}
+function calSet(td) {
+  const n = +td.dataset.n, hr = +td.dataset.h;
+  if (!calEdit) calEdit = calBase().slice();
+  const m = calEdit[n] >>> 0;
+  calEdit[n] = calPaint ? (m | (1 << hr)) >>> 0 : (m & ~(1 << hr)) >>> 0;
+  renderCal();
+}
+$("calGrid").addEventListener("pointerdown", e => {
+  const td = e.target.closest("td.h");
+  if (!td) return;
+  e.preventDefault();
+  calPaint = !(((calNow()[+td.dataset.n] >>> 0) >>> +td.dataset.h) & 1);
+  calSet(td);
+});
+$("calGrid").addEventListener("pointermove", e => {
+  if (calPaint === null) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const td = el && el.closest ? el.closest("td.h") : null;
+  if (td && (((calNow()[+td.dataset.n] >>> 0) >>> +td.dataset.h) & 1) !== +calPaint) calSet(td);
+});
+window.addEventListener("pointerup", () => { calPaint = null; });
+function calDiscard() { calEdit = null; renderCal(); }
+async function calSave() {
+  const list = calChanged();
+  if (!list.length) return;
+  $("calSaveBtn").disabled = true;
+  let bad = 0;
+  for (const n of list) {
+    const r = await postWait("/api/calendar",
+                             { cal: Math.floor(n / 7) + 1, day: n % 7, mask: calEdit[n] >>> 0 });
+    if (!r.ok && r.text === "no password") { bad++; break; }
+    if (!r.ok) { bad++; toast("Calendar " + (Math.floor(n / 7) + 1) + ", " +
+                         CAL_DAYS[n % 7] + ": " + r.text, true); }
+  }
+  if (!bad) { toast("Calendar saved"); }
+  calEdit = null;            /* show what the board holds now (read back per day) */
+  renderCal();
+}
+async function calRefresh() {
+  try { const j = await postJSON("/api/calendar/refresh", {});
+        toast(j.ok ? "Reading the calendars…" : (j.err || "busy"), !j.ok); }
+  catch (e) { toast("Calendar: " + e.message, true); }
+}
+async function calToggleUse() {
+  const use = setRow(35);
+  if (!use) return;
+  const v = use.v ? 0 : 1;
+  if (v && !window.confirm("Turn the calendars on? The heat pump then follows them.")) return;
+  const r = await postWait("/api/setting", { i: 35, v: v });
+  toast(r.ok ? "Calendars turned " + (v ? "on" : "off") : r.text, !r.ok);
+}
+
+/* ================= SG1/SG2: the bridge PCB's dry contacts (/api/relay) ========= */
+function renderSG() {
+  if (!st) return;
+  const lily = st.board === "lilygo", r = st.relays || {};
+  for (const k of ["sg1", "sg2"]) {
+    $(k + "State").textContent = lily ? "not available" : (r[k] ? "On" : "Off");
+    $(k + "Btn").disabled = lily;
+    $(k + "Btn").textContent = r[k] ? "Turn off" : "Turn on";
+  }
+  $("sgNote").hidden = !lily;
+}
+async function setSG(k) {
+  const on = !(st.relays || {})[k];
+  if (on && !window.confirm("Turn " + k.toUpperCase() + " on? The heat pump changes its " +
+                            "Smart grid mode if Smart grid control is on.")) return;
+  try {
+    const j = await postJSON("/api/relay", { [k]: on });
+    toast(j.ok ? k.toUpperCase() + " " + (on ? "on" : "off")
+               : k.toUpperCase() + ": " + (j.err === "board" ? "no relays on this board" : j.err),
+          !j.ok);
+  } catch (e) { toast(k + ": " + e.message, true); }
+}
+
+/* ================= alarms ================= */
+async function resetAlarm(n) {          /* n = null -> all */
+  $("toast").style.display = "none";
+  try {
+    if (n === null) {
+      /* {"all":true} answers with the number of jobs queued, not a job id */
+      const j = await postJSON("/api/alarms/reset", { all: true });
+      if (j.ok) { toast("Resetting " + j.id + (j.id === 1 ? " alarm" : " alarms")); }
+      else { toast(j.err === "none" ? "No active alarms" : "Reset: " + (j.err || "rejected"),
+                   j.err !== "none"); }
+    } else {
+      const r = await postWait("/api/alarms/reset", { n: n });
+      toast(r.ok ? "Alarm " + (n + 1) + " reset" : "Alarm " + (n + 1) + ": " + r.text, !r.ok);
+    }
+  } catch (e) { toast("Reset: " + e.message, true); }
+}
+async function doFetchLog() {
+  try { const j = await postJSON("/api/alarmlog/fetch", { clear: false });
+        toast(j.ok ? "Reading the alarm log…" : "Alarm log: " + (j.err || "busy"), !j.ok); }
+  catch (e) { toast("Alarm log: " + e.message, true); }
+}
+async function doClearLog() {
+  if (!window.confirm("Clear the alarm log on the heat pump?")) return;
+  try { const j = await postJSON("/api/alarmlog/fetch", { clear: true });
+        toast(j.ok ? "Clearing the alarm log…" : "Clear: " + (j.err || "busy"), !j.ok); }
+  catch (e) { toast("Clear: " + e.message, true); }
+}
+function renderAlmLog() {
+  if (!alarmLog) return;
+  const rows = [];
+  (alarmLog.slots || []).forEach(slot => {
+    if (!slot) return;
+    const code = slot[1];
+    const meta = almCodes && almCodes[code];
+    /* slot = [marker, code, hour, minute, day, month] (API.md) */
+    const dt = pad(slot[4]) + "/" + pad(slot[5]) + " " + pad(slot[2]) + ":" + pad(slot[3]);
+    rows.push("<tr><td class=num>" + code + "</td>" +
+              "<td>" + esc(meta ? meta.name : "") + "</td>" +
+              "<td class=muted>" + dt + "</td></tr>");
+  });
+  $("algRows").innerHTML = rows.join("") ||
+    "<tr><td colspan=3 class=muted>" + (alarmLog.slots && alarmLog.slots.length ?
+      "Empty" : "Not read yet") + "</td></tr>";
+}
+
+/* ================= bus log ================= */
+/* kl_json_frame: "ms" is the time in ms (device uptime) */
+function fmtMs(ms) {
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000), mm = ms % 1000;
+  return pad(h) + ":" + pad(m) + ":" + pad(s) + "." + String(mm).padStart(3, "0");
+}
+/* Decode the wire text if it is a display frame: 87 <ascii payload> 89. */
+function frameText(hex) {
+  if (hex.length < 6 || hex.slice(0, 2) !== "87" || hex.slice(-2) !== "89") return "";
+  let out = "";
+  for (let i = 2; i + 2 <= hex.length - 2; i += 2) {
+    const b = parseInt(hex.substr(i, 2), 16);
+    if (b === 10 || b === 13) { continue; }
+    if (b < 0x20 || b > 0x7e) { return ""; } /* binary: show nothing */
+    out += String.fromCharCode(b);
+  }
+  return out.replace(/\s+$/, "");
+}
+let logDirty = true;
+function renderLog() {
+  if (tab !== "log" || $("logPause").checked) return;
+  logDirty = false;
+  const f = ($("logFilter").value || "").toUpperCase();
+  const rows = [];
+  const list = logRing.slice(-1200).reverse();
+  for (const fr of list) {
+    const txt = frameText(fr.hex) || "";
+    if (f && !(txt.toUpperCase().includes(f) || fr.hex.toUpperCase().includes(f))) continue;
+    rows.push("<tr" + (fr.ok ? "" : " class=bad") + "><td class='mono muted'>" + fmtMs(fr.ms) + "</td>" +
+              "<td>" + fr.src + "</td>" +
+              "<td class=mono>" + esc(txt) + "</td>" +
+              "<td class='mono muted'>" + esc(fr.hex) + "</td></tr>");
+  }
+  $("logList").innerHTML = rows.join("");
+  $("logInfo").textContent = logRing.length + " frames";
+}
+function applyLogBatch(batch) {
+  for (const fr of (batch.frames || [])) logRing.push(fr);
+  if (logRing.length > 4000) logRing.splice(0, logRing.length - 4000);
+  if (batch.frames && batch.frames.length) { logNextSeq = batch.last + 1; logDirty = true; }
+}
+async function reloadLog() {
+  logRing = [];
+  logNextSeq = 0;
+  logReloadStarted = true;
+  let guard = 0;
+  try {
+    for (;;) {
+      if (++guard > 64) { break; }
+      const txt = await (await fetch("/api/log" + (logNextSeq ? "?from=" + logNextSeq : ""))).text();
+      let got = 0;
+      for (const o of scanJsonObjects(txt)) { applyLogBatch(o); got += (o.frames || []).length; }
+      /* the server sends what it held when the request came in; a short answer means
+       * we are caught up, and the WebSocket stream carries the newer frames */
+      if (got < 24) { break; }
+    }
+  } catch (e) { toast("Bus log: " + e.message, true); }
+  logReloadStarted = false;
+  logDirty = true;
+  renderLog();
+}
+function toggleLogStream() {
+  if ($("logStream").checked && ws && ws.readyState === 1) {
+    ws.send(JSON.stringify({ log: true }));
+    /* stream only carries new frames; fetch the back catalog once */
+    if (!logReloadStarted && logRing.length < 2) { reloadLog(); }
+  } else if (ws && ws.readyState === 1) {
+    ws.send(JSON.stringify({ log: false }));
+  }
+}
+/* Splits "{...},{...}" or "{...}{...}" into objects. Quoted strings can contain
+ * commas and braces, so skip over them. */
+function scanJsonObjects(txt) {
+  const out = [];
+  let depth = 0, start = -1;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (depth > 0 && ch === '"') {          /* inside an object: skip a string */
+      i++;
+      while (i < txt.length) {
+        if (txt[i] === "\\") { i += 2; continue; }
+        if (txt[i] === '"') { break; }
+        i++;
+      }
+      continue;
+    }
+    if (ch === "{") { if (depth === 0) { start = i; } depth++; }
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        try { out.push(JSON.parse(txt.slice(start, i + 1))); } catch (e) { }
+        start = -1;
+      }
+    }
+  }
+  return out;
+}
+
+/* ================= system: info + Wi-Fi ================= */
+function fmtUptime(s) {
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return (d ? d + " d " : "") + h + " h " + m + " min";
+}
+/* Display clock against this computer's clock (read-only; the bridge cannot set it).
+ * The TFT sends its time in every 'X' request; the page notes when a new value arrives,
+ * so the offset is the TFT time minus the browser time at that moment (a second or two
+ * of bus and push delay). */
+let tftSeen = null;         /* { s: tft_time string, at: Date.now() when it arrived } */
+function stampTftTime() {
+  const s = st && st.tft_time;
+  if (s && (!tftSeen || tftSeen.s !== s)) { tftSeen = { s: s, at: Date.now() }; }
+}
+function tftOffsetText() {
+  if (!tftSeen) return "–";
+  const p = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)$/.exec(tftSeen.s);
+  if (!p) return "–";
+  const tft = new Date(+p[1], +p[2] - 1, +p[3], +p[4], +p[5], +p[6]).getTime();
+  const d = Math.round((tft - tftSeen.at) / 1000), a = Math.abs(d);
+  if (a <= 5) return "matches (within 5 s)";
+  const h = Math.floor(a / 3600), m = Math.floor(a % 3600 / 60), s = a % 60;
+  const txt = (h ? h + " h " : "") + (h || m ? m + " min " : "") + s + " s";
+  return txt + (d > 0 ? " ahead" : " behind") + " — set it on the display: Settings → Date/time";
+}
+function renderSystem() {
+  if (!st) return;
+  const b = st.bus || {};
+  const rows = [
+    ["Board", st.board === "lilygo" ? "LilyGO T-CAN485 (bypass only, no relays)" : "Bridge PCB"],
+    ["Firmware", st.fw || "–"], ["MAC address", st.mac || "–"],
+    ["Uptime", st.uptime_s !== undefined ? fmtUptime(st.uptime_s) : "–"],
+  ].map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + esc(String(v)) + "</dd>");
+  const mode = (b.mode || "–") + (b.mode_pending ? " (changing)" : "");
+  if (st.board === "lilygo") {
+    rows.push("<dt>Bus mode</dt><dd>" + esc(mode) + "</dd>");
+  } else {
+    const want = b.mode === "bridge" ? "bypass" : "bridge";
+    rows.push("<dt>Bus mode</dt><dd>" + esc(mode) + " " +
+      "<button class=b" + (b.mode_pending ? " disabled" : "") +
+      " onclick=\"setBusMode('" + want + "')\">" +
+      (b.mode === "bridge" ? "Switch to bypass" : "Switch to bridge") + "</button></dd>");
+  }
+  rows.push("<dt>Board clock source</dt><dd>" + esc(
+    b.time_source === "bridge" ?
+      "bridge (NTP" + (b.time_rewrites ? ", " + b.time_rewrites +
+        (b.time_rewrites === 1 ? " rewrite" : " rewrites") : "") + ")" :
+      "the display's clock") + "</dd>");
+  rows.push(...([
+    ["Display clock", st.tft_time || "–"],
+    ["Bridge clock (NTP)", st.bridge_time || "not synced"],
+    ["Display clock vs. this computer", tftOffsetText()],
+    ["Wi-Fi", st.wifi ? (st.wifi.ap ? "setup network active" : st.wifi.rssi + " dBm") : "–"],
+    ["Queued requests", String(b.queued | 0)],
+    ["Bus", busLine(b)],
+  ].map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + esc(String(v)) + "</dd>")));
+  $("sysInfo").innerHTML = rows.flat().join("");
+  $("wifiInfo").textContent = st.wifi ?
+    (st.wifi.ap ? "The setup network is active." : "Connected (" + st.wifi.rssi + " dBm).") : "";
+  renderFwInfo();
+}
+
+/* the Bus mode row's button: the firmware makes both switches safe (relays
+ * close in a quiet window, back to bypass waits out the 'G' 18 quiet time) */
+async function setBusMode(mode) {
+  if (!window.confirm(mode === "bridge" ?
+      "Switch to bridge mode? The relays close and the bridge becomes a second bus master." :
+      "Switch back to bypass mode? The bridge stops transmitting and only listens.")) return;
+  try {
+    const j = await postJSON("/api/mode", { mode: mode });
+    if (j && j.ok === false) {
+      toast("Switch failed: " + (j.err || "?"), true);
+    } else {
+      toast(mode === "bridge" ?
+        "Switching to bridge mode; the relays close in a quiet window." :
+        "Switching to bypass; the relays open once the quiet time has passed.");
+    }
+  } catch (e) { toast("Switch failed: " + e.message, true); }
+}
+async function saveWifi() {
+  const ssid = $("wSsid").value.trim(), pass = $("wPass").value;
+  if (!ssid) { toast("Enter the network name", true); return; }
+  if (pass.length && pass.length < 8) { toast("The password is too short", true); return; }
+  if (!window.confirm("Save Wi-Fi \"" + ssid + "\" and restart the bridge?")) return;
+  try {
+    const j = await postJSON("/api/wifi", { ssid: ssid, pass: pass });
+    if (j.ok) { toast("Saved. The bridge restarts."); $("wPass").value = ""; }
+    else { toast(j.err || "save failed", true); }
+  } catch (e) { toast("Save: " + e.message, true); }
+}
+
+/* ================= firmware update (OTA) ================= */
+/* POST /api/ota with the raw .bin (API.md). The bridge refuses unless it is in bypass,
+ * writes the spare slot, checks the image and restarts ~1 s later. */
+let fwUploading = false;
+function fwBypass() {
+  return !!(st && st.bus && st.bus.mode === "bypass" && !st.bus.mode_pending);
+}
+function renderFwInfo() {
+  if (!st) return;
+  $("fwInfo").textContent = "Running firmware " + (st.fw || "unknown") +
+    (fwBypass() ? "." : " — switch the bridge to bypass mode to update.");
+  $("fwUpBtn").disabled = fwUploading || !fwBypass();
+}
+async function uploadFirmware() {
+  const f = $("fwFile").files[0];
+  if (!f) { toast("Choose a firmware .bin file", true); return; }
+  if (!fwBypass()) { toast("Switch the bridge to bypass mode first", true); return; }
+  /* ask for the password before sending a megabyte, not after a 401 */
+  if (authSet && !pwGet()) {
+    const p = await askPassword(false);
+    if (p === null) return;
+    pwStore(p, $("pwKeep").checked);
+    renderPwInfo();
+  }
+  if (!window.confirm("Upload " + f.name + " (" + Math.round(f.size / 1024) +
+                      " KB) and restart the bridge?")) return;
+  fwSend(f, false);
+}
+function fwSend(f, retried) {
+  const xhr = new XMLHttpRequest(), bar = $("fwProg"), btn = $("fwUpBtn");
+  xhr.open("POST", "/api/ota");
+  const pw = pwGet();
+  if (pw) xhr.setRequestHeader("X-Password", encodeURIComponent(pw));
+  fwUploading = true;
+  bar.hidden = false; bar.value = 0; btn.disabled = true;
+  xhr.upload.onprogress = e => { if (e.lengthComputable) bar.value = e.loaded / e.total; };
+  xhr.onerror = () => {
+    fwUploading = false; toast("Upload failed", true); bar.hidden = true; renderFwInfo();
+  };
+  xhr.onload = async () => {
+    let j = null;
+    try { j = JSON.parse(xhr.responseText); } catch (e) { }
+    if (xhr.status === 401 && !retried) {
+      authSet = true;
+      const wrong = !!pwGet();
+      if (wrong) pwStore("", false);
+      const p = await askPassword(wrong);
+      if (p !== null) { pwStore(p, $("pwKeep").checked); renderPwInfo(); fwSend(f, true); return; }
+      fwUploading = false; bar.hidden = true; renderFwInfo(); return;
+    }
+    if (j && j.ok) {
+      toast("Firmware " + (j.version || "") + " accepted. Restarting…");
+      fwWaitBack();
+    } else {
+      fwUploading = false;
+      toast("Update failed: " + ((j && j.err) || ("HTTP " + xhr.status)), true);
+      bar.hidden = true; renderFwInfo();
+    }
+  };
+  xhr.send(f);
+}
+/* wait until the bridge rebooted (the socket drops) and answers again, then reload */
+async function fwWaitBack() {
+  let dropped = false;
+  for (let i = 0; i < 90; i++) {
+    await sleep(1000);
+    try {
+      const r = await fetch("/api/state", { cache: "no-store" });
+      if (r.ok && dropped) { location.reload(); return; }
+    } catch (e) { dropped = true; }
+  }
+  toast("The bridge did not come back; reload the page", true);
+}
+
+/* ================= jobs ================= */
+/* ================= password ================= */
+/* The bridge answers 401 {"err":"auth"} to a control request without the right
+ * X-Password header (API.md "Password"). The page then asks once and keeps the
+ * password for the session (or in localStorage with "Remember on this device"). */
+let authSet = null;         /* the bridge has a password (GET /api/auth) */
+function pwGet() {
+  try { return sessionStorage.getItem("pw") || localStorage.getItem("pw") || ""; }
+  catch (e) { return ""; }
+}
+function pwStore(p, keep) {
+  try {
+    sessionStorage.removeItem("pw"); localStorage.removeItem("pw");
+    if (p) (keep ? localStorage : sessionStorage).setItem("pw", p);
+  } catch (e) { }
+}
+let pwResolve = null;
+function askPassword(wrong) {
+  $("pwErr").textContent = wrong ? "Wrong password." : "";
+  $("pwIn").value = "";
+  $("pwDlg").showModal();
+  $("pwIn").focus();
+  return new Promise(res => { pwResolve = res; });
+}
+function pwSubmit(e) {
+  e.preventDefault();
+  const p = $("pwIn").value;
+  if (!p) return;
+  $("pwDlg").close();
+  if (pwResolve) { pwResolve(p); pwResolve = null; }
+}
+function pwCancel() {
+  $("pwDlg").close();
+  if (pwResolve) { pwResolve(null); pwResolve = null; }
+}
+$("pwDlg").addEventListener("cancel", () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
+async function postJSON(url, body) {
+  let wrong = false;
+  for (;;) {
+    const pw = pwGet(), hdr = pw ? { "X-Password": encodeURIComponent(pw) } : {};
+    const res = await fetch(url, { method: "POST", headers: hdr, body: JSON.stringify(body || {}) });
+    if (res.status !== 401) return res.json();
+    authSet = true;
+    if (pw) { pwStore("", false); wrong = true; }
+    const p = await askPassword(wrong);
+    if (p === null) return { ok: false, err: "no password" };
+    pwStore(p, $("pwKeep").checked);
+    renderPwInfo();
+  }
+}
+async function loadAuth() {
+  try { authSet = !!(await (await fetch("/api/auth")).json()).password; }
+  catch (e) { authSet = null; }
+  renderPwInfo();
+}
+function renderPwInfo() {
+  $("pwInfo").textContent = authSet === null ? "This firmware has no password support." :
+    authSet ? "A password is set." + (pwGet() ? " This browser is signed in." : "") :
+              "No password is set: anyone on your network can change settings.";
+  $("pwSetBtn").textContent = authSet ? "Change password" : "Set password";
+  $("pwDelBtn").hidden = !authSet;
+  $("pwForgetBtn").hidden = !pwGet();
+}
+async function savePassword() {
+  const a = $("pwNew").value, b = $("pwNew2").value;
+  if (a.length < 6) { toast("Use at least 6 characters", true); return; }
+  if (a !== b) { toast("The two passwords differ", true); return; }
+  try {
+    const j = await postJSON("/api/password", { new: a });
+    if (j.ok) {
+      pwStore(a, (() => { try { return !!localStorage.getItem("pw"); } catch (e) { return false; } })());
+      $("pwNew").value = $("pwNew2").value = "";
+      toast(authSet ? "Password changed" : "Password set");
+    } else { toast("Password: " + j.err, true); }
+  } catch (e) { toast("Password: " + e.message, true); }
+  loadAuth();
+}
+async function removePassword() {
+  if (!window.confirm("Remove the password? Anyone on your network can then change settings.")) return;
+  try {
+    const j = await postJSON("/api/password", { new: "" });
+    if (j.ok) { pwStore("", false); toast("Password removed"); }
+    else { toast("Password: " + j.err, true); }
+  } catch (e) { toast("Password: " + e.message, true); }
+  loadAuth();
+}
+function forgetPassword() { pwStore("", false); renderPwInfo(); toast("Signed out on this browser"); }
+
+function doRefresh() {
+  postJSON("/api/refresh", {}).then(j => j.ok ? toast("Reading all settings (about 2 minutes)") :
+             toast(j.err || "busy", true)).catch(e => toast("Refresh: " + e.message, true));
+}
+/* POST + wait for the job result; resolves {ok, text} */
+async function postWait(url, body) {
+  let j;
+  try { j = await postJSON(url, body); } catch (e) { return { ok: false, text: e.message }; }
+  if (!j.ok || j.id === undefined) {
+    return { ok: false, text: j.err || "rejected" };
+  }
+  const t0 = Date.now();
+  for (;;) {
+    if (Date.now() - t0 > 12000) { return { ok: false, text: "timeout" }; }
+    for (const job of jobs) {
+      if (job.id === j.id) {
+        if (job.res === "ok") { return { ok: true, text: "ok" }; }
+        return { ok: false, text: job.res };
+      }
+    }
+    await sleep(500);
+    try { jobs = (await (await fetch("/api/jobs")).json()).jobs || []; }
+    catch (e) { /* keep trying */ }
+  }
+}
+
+/* ================= WebSocket ================= */
+let ws = null;
+function wsConnect() {
+  if (ws) { try { ws.close(); } catch (e) { } }
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.onopen = () => {
+    if ($("conn").textContent === "Connection lost, retrying…") { $("conn").textContent = ""; $("conn").className = ""; }
+    if ($("logStream").checked) ws.send(JSON.stringify({ log: true }));
+  };
+  ws.onclose = () => {
+    ws = null;
+    $("conn").textContent = "Connection lost, retrying…"; $("conn").className = "bad";
+    setTimeout(wsConnect, 3000);
+  };
+  ws.onmessage = ev => {
+    let m = null;
+    try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (!m) { return; }
+    if (m.t === "state") { st = m; stampTftTime(); renderState(); }
+    else if (m.t === "settings") { settings = m; renderActive(); }
+    else if (m.t === "alarmlog") { alarmLog = m; renderAlmLog(); }
+    else if (m.t === "jobs") { jobs = m.jobs || []; }
+    else if (m.t === "logbatch") { applyLogBatch(m); }
+  };
+}
+
+/* ================= boot ================= */
+async function loadStatic() {
+  try {
+    const rows = pcsv(await (await fetch("/settings.csv")).text());
+    setNames = {};
+    for (const row of rows) {
+      const i = parseInt(row[0], 10);
+      if (!isNaN(i)) {
+        /* unit_suffix: only the certain ones; the rest are time formats or unknown */
+        const unit = ["°", "K", "%"].includes(row[7]) ? row[7] : "";
+        setNames[i] = { code: row[2], dk: row[3], en: (row[4] || "").trim(), unit: unit };
+      }
+    }
+  } catch (e) { /* operate without names */ }
+  try {
+    almCodes = {};
+    for (const row of pcsv(await (await fetch("/alarm_codes.csv")).text())) {
+      const c = parseInt(row[0], 10);
+      if (!isNaN(c)) { almCodes[c] = { name: row[3], kind: row[2] }; }
+    }
+  } catch (e) { /* operate without names */ }
+}
+/* minimal CSV parse (no newlines in fields) */
+function pcsv(txt) {
+  const rows = []; let row = [], cell = "", inq = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (inq) {
+      if (ch === '"' && txt[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inq = false; }
+      else { cell += ch; }
+    } else if (ch === '"') { inq = true; }
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (cell !== "" || row.length) { row.push(cell); rows.push(row); row = []; cell = ""; }
+    } else { cell += ch; }
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+(async () => {
+  selectTab(location.hash.slice(1) || "overview", false);
+  await loadStatic();
+  try {
+    settings = await (await fetch("/api/settings")).json();
+    alarmLog = await (await fetch("/api/alarmlog")).json();
+    jobs = (await (await fetch("/api/jobs")).json()).jobs || [];
+    st = await (await fetch("/api/state")).json();
+    stampTftTime();
+  } catch (e) { toast("Load: " + e.message, true); }
+  renderState(); renderAlmLog();
+  loadAuth();
+  wsConnect();
+  reloadLog();
+  setInterval(() => { if (logDirty) renderLog(); }, 500);
+})();
+</script>
+</body>
+</html>

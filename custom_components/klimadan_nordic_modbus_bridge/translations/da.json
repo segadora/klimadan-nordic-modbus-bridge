@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Klimadan Nordic Modbus-bro",
+        "description": "Forbinder til RS485-broen ved siden af displayet på Klimadan Nordic 10C. Almindelig HTTP. Angiv kun kodeord, hvis der er sat et på broens side (System).",
+        "data": {
+          "host": "Broens IP-adresse",
+          "name": "Navn",
+          "language": "Sprog for alarmtekster",
+          "password": "Kodeord"
+        },
+        "data_description": {
+          "host": "Broens adresse på dit netværk: klimadan-nordic-10c.local eller dens IP, fx 192.168.1.42. Brug ikke adressen fra setup-Wi-Fi-netværket.",
+          "password": "Kun hvis der er sat et kodeord på broen (fanen System på dens side). Ellers tomt."
+        }
+      },
+      "discovery_confirm": {
+        "title": "Klimadan Nordic Modbus-bro fundet",
+        "description": "Der blev fundet en Klimadan Nordic Modbus-bro ({board}) på {host}. Vil du tilføje den?",
+        "data": {
+          "name": "Navn",
+          "language": "Sprog for alarmtekster",
+          "password": "Kodeord"
+        },
+        "data_description": {
+          "password": "Kun hvis der er sat et kodeord på broen (fanen System på dens side). Ellers tomt."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Broens kodeord",
+        "description": "Broen på {host} afviste kodeordet. Angiv kodeordet fra dens side (fanen System), eller lad feltet være tomt, hvis det er fjernet.",
+        "data": {
+          "password": "Kodeord"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Skriv broens IP-adresse.",
+      "cannot_connect": "Kan ikke nå nogen bro på den adresse.",
+      "invalid_auth": "Forkert kodeord."
+    },
+    "abort": {
+      "already_configured": "Denne bro er allerede konfigureret.",
+      "reauth_successful": "Kodeordet er opdateret."
+    },
+    "flow_title": "Klimadan Nordic Modbus-bro ({host})"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Elomkostning",
+        "description": "Valgfrit. Vælg en entitet med den aktuelle elpris, fx en Nord Pool- eller Energi Data Service-sensor (vælg en med tariffer og afgifter, hvis du vil have den fulde pris). Prisen skal være i Home Assistants valuta pr. kWh (MWh og Wh omregnes). Det tilføjer omkostningssensorer (i dag, denne måned, i år). Med en effektmåler på varmepumpen beregnes omkostningen ud fra dens effekt (W eller kW); uden en bruges estimatet varme ÷ COP. Tøm elprisen for at fjerne omkostningssensorerne.",
+        "data": {
+          "price_entity": "Elpris-entitet",
+          "power_entity": "Varmepumpens eleffekt",
+          "tank_liters": "Varmtvandsbeholderens størrelse (liter)"
+        },
+        "data_description": {
+          "price_entity": "Lad feltet være tomt for ingen omkostningssensorer.",
+          "power_entity": "En effektsensor (W eller kW), der måler varmepumpens elforbrug. Den vises også som sensoren Eleffekt. Negative og positive målinger tæller ens. Lad feltet være tomt for at bruge estimatet (varme ÷ COP).",
+          "tank_liters": "Varmtvandsbeholderens størrelse i liter (standard 165, Nordic 10C). Mens varmepumpen opvarmer huset, varmes beholderen også op gennem varmekredsen; den varme tælles som brugsvand i tællerne Varmeenergi/Elforbrug centralvarme og brugsvand i stedet for centralvarme. 0 slår det fra."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "bridge_rejected": {
+      "message": "Broen afviste kaldet: {error}."
+    },
+    "setting_not_confirmed": {
+      "message": "Varmepumpen bekræftede ikke indstillingen inden for {timeout} s (kø fuld eller bro offline)."
+    },
+    "setting_rejected": {
+      "message": "Varmepumpen afviste indstilling {setting} ({res}); den kan afvises i ca. 2 min efter en alarm."
+    },
+    "calendar_rejected": {
+      "message": "Varmepumpen gemte ikke kalender {calendar} {day} ({res})."
+    },
+    "which_bridge": {
+      "message": "Vælg broen (integrationsindgang): ingen eller flere er indlæst."
+    },
+    "bad_hours": {
+      "message": "Timerne {hours} er ugyldige: brug intervaller inden for 0-23, fx 0-3, 20-23, eller lad feltet være tomt for ingen."
+    },
+    "auth_failed": {
+      "message": "Broen afviste kodeordet. Angiv det nye under Indstillinger → Enheder og tjenester."
+    }
+  },
+  "services": {
+    "set_calendar_day": {
+      "name": "Sæt kalenderdag",
+      "description": "Skriver de markerede timer for én dag i en af varmepumpens ugekalendere. Broen læser dagen tilbage; handlingen fejler, hvis varmepumpen har noget andet. Kalenderne virker kun, når 'Benyt kalenderindstillinger' er slået til.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Bro",
+          "description": "Kun nødvendig med mere end én bro."
+        },
+        "calendar": {
+          "name": "Kalender",
+          "description": "1 = blokering af varmepumpe drift, 2 = stop produktion af brugsvand, 3 = tidsbestemt sænkning af varmekurven."
+        },
+        "day": {
+          "name": "Dag",
+          "description": "Ugedag."
+        },
+        "hours": {
+          "name": "Timer",
+          "description": "Markerede timer, inklusive intervaller: 0-3, 20-23. Tomt = ingen timer; all = hele dagen. Dagens øvrige timer ryddes."
+        }
+      }
+    }
+  },
+  "selector": {
+    "calendar": {
+      "options": {
+        "1": "1: Blokering af varmepumpe drift",
+        "2": "2: Stop produktion af brugsvand",
+        "3": "3: Tidsbestemt sænkning af varmekurven"
+      }
+    },
+    "day": {
+      "options": {
+        "monday": "Mandag",
+        "tuesday": "Tirsdag",
+        "wednesday": "Onsdag",
+        "thursday": "Torsdag",
+        "friday": "Fredag",
+        "saturday": "Lørdag",
+        "sunday": "Søndag"
+      }
+    }
+  }
+}

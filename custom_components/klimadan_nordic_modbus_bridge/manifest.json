@@ -1,0 +1,15 @@
+{
+  "domain": "klimadan_nordic_modbus_bridge",
+  "name": "Klimadan Nordic Modbus Bridge",
+  "after_dependencies": ["recorder"],
+  "codeowners": ["@segadora"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/segadora/klimadan_nordic_modbus_bridge",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/segadora/klimadan_nordic_modbus_bridge/issues",
+  "requirements": [],
+  "version": "0.1.0",
+  "zeroconf": ["_klimadan-n10c._tcp.local."]
+}

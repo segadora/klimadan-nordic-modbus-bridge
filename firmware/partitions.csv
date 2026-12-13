@@ -1,0 +1,19 @@
+# Partition table of the bridge (sdkconfig.defaults: CONFIG_PARTITION_TABLE_CUSTOM).
+#
+# Two OTA app slots so the bridge can update itself from its own web page
+# (README.md "Firmware update", API.md "/api/ota"): the new image is written to the
+# spare slot, verified, and only then made the boot partition. A USB flash still
+# writes the app at 0x10000, the start of ota_0 (firmware/flasher/README.md).
+#
+# nvs and phy_init are exactly where the earlier single-app layout had them (nvs
+# 0x9000 0x6000), so a USB flash from that layout keeps the Wi-Fi settings and the
+# password: an NVS cut to 0x4000 was not accepted and the firmware erased it
+# (LilyGO, 2026-11-16). Never move or shrink nvs. otadata therefore sits after the
+# app slots.
+#
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,      data, nvs,     0x9000,   0x6000,
+phy_init, data, phy,     0xf000,   0x1000,
+ota_0,    app,  ota_0,   0x10000,  0x1B0000,
+ota_1,    app,  ota_1,   0x1C0000, 0x1B0000,
+otadata,  data, ota,     0x370000, 0x2000,

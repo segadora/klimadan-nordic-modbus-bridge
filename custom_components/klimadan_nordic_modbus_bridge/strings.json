@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Klimadan Nordic Modbus Bridge",
+        "description": "Connects to the RS485 bridge installed next to the Klimadan Nordic 10C display. Plain HTTP. Enter the password only if one is set on the bridge's page (System).",
+        "data": {
+          "host": "IP address of the bridge",
+          "name": "Name",
+          "language": "Alarm text language",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "The bridge's address on your network: klimadan-nordic-10c.local or its IP, e.g. 192.168.1.42. Do not use the address from the setup Wi-Fi network.",
+          "password": "Only if a password is set on the bridge (System tab of its page). Leave empty otherwise."
+        }
+      },
+      "discovery_confirm": {
+        "title": "Klimadan Nordic Modbus Bridge found",
+        "description": "A Klimadan Nordic Modbus Bridge ({board}) was found at {host}. Add it?",
+        "data": {
+          "name": "Name",
+          "language": "Alarm text language",
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Only if a password is set on the bridge (System tab of its page). Leave empty otherwise."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Bridge password",
+        "description": "The bridge at {host} refused the password. Enter the password set on its page (System tab), or leave it empty if it was removed.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Enter the bridge's IP address.",
+      "cannot_connect": "Cannot reach a bridge on that address.",
+      "invalid_auth": "Wrong password."
+    },
+    "abort": {
+      "already_configured": "This bridge is already configured.",
+      "reauth_successful": "Password updated."
+    },
+    "flow_title": "Klimadan Nordic Modbus Bridge ({host})"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Electricity cost",
+        "description": "Optional. Pick an entity that holds the current electricity price, e.g. a Nord Pool or Energi Data Service sensor (choose one that includes tariffs and taxes if you want the full cost). The price must be in Home Assistant's currency, per kWh (MWh and Wh are converted). That adds cost sensors (today, this month, this year). With a power meter on the heat pump, its power (W or kW) is what the cost is based on; without one, the estimate heat ÷ COP is used. Clear the price to remove the cost sensors.",
+        "data": {
+          "price_entity": "Electricity price entity",
+          "power_entity": "Electrical power of the heat pump",
+          "tank_liters": "Hot water tank volume (litres)"
+        },
+        "data_description": {
+          "price_entity": "Leave empty for no cost sensors.",
+          "power_entity": "A power sensor (W or kW) measuring the heat pump's electricity use. It is also shown as the Eleffekt sensor. Negative and positive readings count the same. Leave empty to use the estimate (heat ÷ COP).",
+          "tank_liters": "The hot water tank's size in litres (default 165, the Nordic 10C). While the heat pump heats the house the tank also heats up through the heating loop; that heat is counted as hot water in the Varmeenergi/Elforbrug centralvarme and brugsvand counters instead of central heating. 0 switches this off."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "bridge_rejected": {
+      "message": "The bridge rejected the request: {error}."
+    },
+    "setting_not_confirmed": {
+      "message": "The heat pump did not confirm the setting within {timeout} s (queue busy or bridge offline)."
+    },
+    "setting_rejected": {
+      "message": "The heat pump refused setting {setting} ({res}); it can be refused for ~2 min after its alarm."
+    },
+    "calendar_rejected": {
+      "message": "The heat pump did not store calendar {calendar} {day} ({res})."
+    },
+    "which_bridge": {
+      "message": "Choose the bridge (config entry): none or more than one is loaded."
+    },
+    "bad_hours": {
+      "message": "Hours {hours} are not valid: use ranges within 0-23, e.g. 0-3, 20-23, or leave it empty for none."
+    },
+    "auth_failed": {
+      "message": "The bridge refused the password. Enter the new one under Settings → Devices & services."
+    }
+  },
+  "services": {
+    "set_calendar_day": {
+      "name": "Set calendar day",
+      "description": "Writes the marked hours of one day in one of the heat pump's week calendars. The bridge reads the day back; the action fails if the heat pump holds something else. The calendars act only while 'Benyt kalenderindstillinger' is on.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Bridge",
+          "description": "Only needed with more than one bridge."
+        },
+        "calendar": {
+          "name": "Calendar",
+          "description": "1 = block the heat pump, 2 = stop hot water, 3 = lower the heating curve."
+        },
+        "day": {
+          "name": "Day",
+          "description": "Day of the week."
+        },
+        "hours": {
+          "name": "Hours",
+          "description": "Marked hours, inclusive ranges: 0-3, 20-23. Empty = no hours; all = the whole day. All other hours of that day are cleared."
+        }
+      }
+    }
+  },
+  "selector": {
+    "calendar": {
+      "options": {
+        "1": "1: Block the heat pump",
+        "2": "2: Stop hot water",
+        "3": "3: Lower the heating curve"
+      }
+    },
+    "day": {
+      "options": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      }
+    }
+  }
+}

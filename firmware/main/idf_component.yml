@@ -1,0 +1,5 @@
+# Managed components, fetched by the ESP-IDF component manager at build time
+# (dependencies.lock pins the resolved set). mDNS left ESP-IDF for the registry in v5.
+dependencies:
+  idf: ">=5.4"
+  espressif/mdns: "==1.14.1"

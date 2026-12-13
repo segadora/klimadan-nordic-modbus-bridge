@@ -1,0 +1,252 @@
+# Hardware checks, manufacturing outputs, the firmware builds and the browser flasher
+# (GitHub Pages), plus releases by release-please. Nothing built here is committed.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  BRIDGE: hardware/bridge
+  # ESP Web Tools (Apache-2.0) drives the flasher page; pinned by sha256.
+  EWT_VERSION: "10.4.0"
+  EWT_SHA: "f18da75335d2f0dca044c4bb052848c0696e7b03cc23d61d8530dd6eba0a9008"
+  IDF_IMAGE: "espressif/idf:v5.4.1"
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------- check / fab
+  bridge-check:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: ERC, DRC, schematic matches its generator
+        working-directory: ${{ env.BRIDGE }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mkdir -p out
+          # the schematic must be exactly what tools/design.py generates
+          sh tools/kicad-env.sh python3 tools/gen_lib.py
+          sh tools/kicad-env.sh python3 tools/gen_sch.py
+          git rev-parse --is-inside-work-tree
+          git diff --stat --exit-code -- bridge.kicad_sch lib/
+          sh tools/kicad-env.sh kicad-cli sch erc --severity-all --exit-code-violations -o out/erc.rpt bridge.kicad_sch
+          sh tools/kicad-env.sh kicad-cli pcb drc --schematic-parity --severity-all --exit-code-violations -o out/drc.rpt bridge.kicad_pcb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bridge-check
+          path: |
+            ${{ env.BRIDGE }}/out/erc.rpt
+            ${{ env.BRIDGE }}/out/drc.rpt
+          if-no-files-found: ignore
+
+  # the integration's pure-Python logic (energy.py), no Home Assistant needed
+  py-test:
+    runs-on: ubuntu-latest
+    container: python:3.13-alpine
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+
+  bridge-fab:
+    needs: bridge-check
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerbers, drill, BOM, JLCPCB BOM + CPL, schematic PDF
+        working-directory: ${{ env.BRIDGE }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mkdir -p out
+          sh tools/kicad-env.sh python3 tools/gen_lib.py
+          sh tools/kicad-env.sh python3 tools/gen_sch.py
+          sh tools/kicad-env.sh sh tools/fab.sh
+          sh tools/kicad-env.sh kicad-cli sch export pdf -o out/bridge-schematic.pdf bridge.kicad_sch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bridge-fab
+          if-no-files-found: error
+          path: |
+            ${{ env.BRIDGE }}/out/bridge-gerbers.zip
+            ${{ env.BRIDGE }}/out/bom.csv
+            ${{ env.BRIDGE }}/out/bom-jlcpcb.csv
+            ${{ env.BRIDGE }}/out/cpl-jlcpcb.csv
+            ${{ env.BRIDGE }}/out/bridge-schematic.pdf
+
+  # 3D-printable case (hardware/case/README.md): STL + STEP of base and lid.
+  case:
+    runs-on: ubuntu-latest
+    container: python:3.12-slim
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends libgl1 libglib2.0-0 libxrender1 >/dev/null
+          pip install -q --no-cache-dir build123d==0.13.0
+          mkdir -p case-out
+          python hardware/case/case.py case-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: case
+          path: case-out/
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------- firmware
+  # Host tests of the firmware core (ASan/UBSan) ...
+  fw-test:
+    runs-on: ubuntu-latest
+    container: gcc:13
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C firmware test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fw-test-build
+          path: firmware/build/
+
+  # ... and the real ESP-IDF builds. The image's entrypoint sets up ESP-IDF, so it
+  # runs through docker run rather than as a job container.
+  fw-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ESP-IDF build (bridge PCB)
+        run: |
+          docker run --rm -v "$PWD:/project" -w /project/firmware "$IDF_IMAGE" bash -c \
+            "git config --global --add safe.directory /project && idf.py set-target esp32 && idf.py build"
+          mkdir -p out
+          cp firmware/build/klimadan-nordic-modbus-bridge.bin firmware/build/partition_table/partition-table.bin firmware/build/bootloader/bootloader.bin firmware/build/ota_data_initial.bin out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-build
+          path: out/
+          if-no-files-found: error
+
+  # The same firmware for the LilyGO T-CAN485 (firmware/README.md, Boards): bypass only,
+  # no relays. Not on the flasher page (that one is for the PCB).
+  fw-build-lilygo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ESP-IDF build (LilyGO)
+        run: |
+          docker run --rm -v "$PWD:/project" -w /project/firmware "$IDF_IMAGE" bash -c \
+            "git config --global --add safe.directory /project && idf.py -B build/lilygo -DKL_BOARD=lilygo set-target esp32 && idf.py -B build/lilygo -DKL_BOARD=lilygo build"
+          mkdir -p lilygo
+          cp firmware/build/lilygo/klimadan-nordic-modbus-bridge.bin firmware/build/lilygo/partition_table/partition-table.bin firmware/build/lilygo/bootloader/bootloader.bin firmware/build/lilygo/ota_data_initial.bin lilygo/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-build-lilygo
+          path: lilygo/
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------- flasher page
+  # firmware/flasher/README.md: index.html plus the fw-build bins wrapped in an ESP Web
+  # Tools manifest.json. Only ESP Web Tools is downloaded, after its sha256 matches.
+  pages-build:
+    needs: [fw-build, fw-test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fw-build
+          path: fw
+      - name: Assemble public/
+        run: |
+          set -eu
+          mkdir -p public/tools
+          cp firmware/flasher/index.html public/
+          curl --proto '=https' --tlsv1.2 -sSf -o /tmp/ewt.tgz \
+            "https://registry.npmjs.org/esp-web-tools/-/esp-web-tools-${EWT_VERSION}.tgz"
+          echo "$EWT_SHA  /tmp/ewt.tgz" | sha256sum -c -
+          rm -rf /tmp/ewt && mkdir /tmp/ewt && tar xzf /tmp/ewt.tgz -C /tmp/ewt
+          cp -r /tmp/ewt/package/dist/* public/tools/
+          cp fw/bootloader.bin fw/partition-table.bin fw/ota_data_initial.bin fw/klimadan-nordic-modbus-bridge.bin public/
+          FW_VERSION="${GITHUB_SHA::8}"
+          BUILD_DATE="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          python3 firmware/flasher/manifest.py public --version "$FW_VERSION" --built "$BUILD_DATE" --idf "ESP-IDF v5.4.1" > public/manifest.json
+          (cd public && python3 -m zipfile -c firmware.zip bootloader.bin partition-table.bin ota_data_initial.bin klimadan-nordic-modbus-bridge.bin manifest.json version.json)
+          test -s public/manifest.json && test -s public/version.json && test -s public/firmware.zip
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public/
+
+  # Published from the default branch only (the github-pages environment's default
+  # rule). Needs Settings → Pages → Source: GitHub Actions.
+  pages:
+    needs: pages-build
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  # ---------------------------------------------------------------- release
+  # release-please (release-please-config.json): on every push to the default branch it
+  # keeps a release PR open with the next version (from Conventional Commits), the
+  # CHANGELOG.md and the version in the integration's manifest.json. Merging that PR
+  # makes the tag vX.Y.Z and the GitHub release; release-assets then attaches the build
+  # outputs of that same commit. HACS offers the releases as the integration's versions.
+  release-please:
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.rp.outputs.release_created }}
+      tag: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  release-assets:
+    needs: [release-please, py-test, bridge-check, bridge-fab, case, fw-test, fw-build, fw-build-lilygo, pages-build]
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Package
+        env:
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: |
+          set -eu
+          mkdir -p rel
+          (cd art/fw-build && zip -q "../../rel/klimadan-nordic-modbus-bridge-firmware-pcb-$TAG.zip" ./*)
+          (cd art/fw-build-lilygo && zip -q "../../rel/klimadan-nordic-modbus-bridge-firmware-lilygo-$TAG.zip" ./*)
+          (cd art/case && zip -q "../../rel/bridge-case-$TAG.zip" ./*)
+          cp art/bridge-fab/* rel/
+          ls -l rel
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: gh release upload "$TAG" rel/* --clobber --repo "$GITHUB_REPOSITORY"

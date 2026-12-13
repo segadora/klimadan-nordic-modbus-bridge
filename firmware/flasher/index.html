@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klimadan Nordic Modbus Bridge — flash firmware</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 56em; padding: 2rem 1.2rem 4rem;
+  background: #14181d; color: #d6dde4;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1 { font-size: 1.6rem; margin: 0 0 .2rem; }
+h2 { font-size: 1.05rem; margin: 2.2rem 0 .5rem; color: #9bb0c3; text-transform: uppercase; letter-spacing: .07em; }
+a { color: #7fb3e3; }
+code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; }
+.card { background: #1b2129; border: 1px solid #2a333e; border-radius: 10px; padding: 1rem 1.2rem; margin: .8rem 0; }
+.warn { border-color: #8a5a1f; background: #241a08; }
+.steps li { margin: .45rem 0; }
+#buildinfo { color: #7d8b99; font-size: .88rem; }
+esp-web-install-button { --esp-web-tools-fill: #2e6da4; }
+esp-web-install-button button {
+  background: #2e6da4; color: #fff; border: 0; border-radius: 8px;
+  font-size: 1.05rem; padding: .7rem 1.4rem; cursor: pointer;
+}
+esp-web-install-button button:hover { background: #3879b3; }
+pre { background: #10141a; border: 1px solid #2a333e; border-radius: 8px; padding: .8rem 1rem; overflow-x: auto; }
+.foot { margin-top: 3rem; color: #7d8b99; font-size: .85rem; }
+</style>
+<!-- ESP Web Tools (Apache-2.0), vendored at page-build time into ./tools -->
+<script type="module" src="tools/install-button.js"></script>
+</head>
+<body>
+<h1>Klimadan Nordic Modbus Bridge — flash the firmware</h1>
+<p id="buildinfo">loading build info …</p>
+
+<div class="card warn">
+<strong>This page flashes the bridge's ESP32 board.</strong> It never talks to
+the display bus. Everything here is served by GitHub Pages on HTTPS — nothing
+needs to be installed. Erasing the device wipes the bridge's Wi-Fi and
+settings (they live in NVS); set them up again afterwards via the setup
+Wi-Fi network. The heat-pump display is untouched — its dataflash needs no
+reflashing and keeps its settings.
+</div>
+
+<h2>Requirements</h2>
+<ul>
+  <li><strong>Computer</strong> with a desktop Chromium browser — Chrome, Edge,
+  Opera or Brave. The flasher uses Web Serial, which phones and Firefox do not
+  support.</li>
+  <li>The <strong>ESP32-DevKitC</strong> board the bridge firmware runs on,
+  with a USB data cable (not a charge-only cable).</li>
+  <li>Only one application may use the board's serial port: close any monitor,
+  the bridge's own serial console and esptool sessions.</li>
+</ul>
+
+<h2>Flash</h2>
+<ol class="steps">
+  <li>Connect the DevKitC by USB and click Connect.</li>
+  <li>Pick the device's serial port (<span class="mono">CP2102</span> / <span class="mono">CP210x</span>).</li>
+  <li>On first install the tool offers to erase the device — accept (a used
+  board may hold an old app whose partition table no longer matches).</li>
+  <li>Wait for <span class="mono">Done</span>. Serial stays busy until the tool
+  closes; reopen it only after that.</li>
+</ol>
+
+<esp-web-install-button manifest="manifest.json">
+  <button slot="activate">Connect &amp; flash</button>
+</esp-web-install-button>
+<div class="card">
+If the board refuses (no sync / Failed to connect): hold <span class="mono">BOOT</span>,
+tap <span class="mono">EN</span>, release <span class="mono">BOOT</span> and
+click Connect again. That forces the bootloader's download mode; the ESP32
+enters it by itself only when nothing valid is in flash.
+</div>
+
+<h2>If you prefer esptool</h2>
+<p>Same files are in this directory; ESP-IDF's <span class="mono">idf.py flash</span> from a
+repo checkout does the same. Matching addresses are already baked into the
+app image:</p>
+<pre>esptool.py --chip esp32 --port COMor/dev/ttyUSB0 --baud 460800 \
+  --before default_reset --after hard_reset write_flash -z \
+  0x1000  bootloader.bin \
+  0x8000  partition-table.bin \
+  0x370000 ota_data_initial.bin \
+  0x10000 klimadan-nordic-modbus-bridge.bin</pre>
+
+<h2>After flashing</h2>
+<ol class="steps">
+  <li>Power-cycle the board (or tap EN). On first start it opens a setup
+  Wi-Fi network; join it with a phone or laptop and enter your network.</li>
+  <li>Give the board a fixed DHCP lease — Home Assistant needs a stable IP.</li>
+  <li>
+    In Home Assistant, add the <em>Klimadan Nordic Modbus Bridge</em> integration
+    (HACS) with the board's LAN IP, or use the board's own web page at
+    <span class="mono">http://&lt;its-ip&gt;/</span>. Details in
+    <span class="mono">firmware/API.md</span>.
+  </li>
+</ol>
+
+<h2>Build</h2>
+<div class="card">
+<span id="bininfo">checking firmware files …</span>
+<br>Firmware source and history:
+<a href="https://github.com/segadora/klimadan_nordic_modbus_bridge">github.com/segadora/klimadan_nordic_modbus_bridge</a> ·
+API contract: <span class="mono">firmware/API.md</span>
+</div>
+
+<h2>Download</h2>
+<div class="card">
+These are the exact files the flasher writes (and what the addresses above show —
+the page you are on serves only build-approved images); esptool users can use
+them directly. <span id="dlinfo" class="mono" style="font-size:.85rem"></span>
+<ul class="steps">
+  <li><a href="klimadan-nordic-modbus-bridge.bin" download>klimadan-nordic-modbus-bridge.bin</a> — the app</li>
+  <li><a href="partition-table.bin" download>partition-table.bin</a> — the partition table</li>
+  <li><a href="bootloader.bin" download>bootloader.bin</a></li>
+  <li><a href="firmware.zip" download>firmware.zip</a> — all four plus <span class="mono">manifest.json</span> / <span class="mono">version.json</span></li>
+</ul>
+</div>
+
+<script>
+async function got(label, url) {
+  try {
+    return await (await fetch(url)).json();
+  } catch (e) {
+    console.warn(label, e);
+    return null;
+  }
+}
+function fmt(s) {
+  return s >= 1024 * 1024 ? (s / 1024 / 1024).toFixed(2) + " MB"
+       : s >= 1024 ? (s / 1024).toFixed(1) + " kB" : s + " B";
+}
+(async () => {
+  const v = await got("version", "version.json");
+  if (v) {
+    document.getElementById("buildinfo").textContent =
+      `Firmware ${v.version} — built ${v.built}`;
+    if (v.sizes) {
+      document.getElementById("dlinfo").textContent =
+        "sizes: " + Object.entries(v.sizes)
+          .map(([k, s]) => `${k.replace(".bin", "")} ${fmt(parseInt(s, 10))}`)
+          .join(", ");
+    }
+  } else {
+    document.getElementById("buildinfo").textContent = "build info unavailable (local preview?)";
+  }
+  const m = await got("manifest", "manifest.json");
+  const el = document.getElementById("bininfo");
+  if (!m || !m.builds || !m.builds.length) { el.textContent = "manifest.json missing or unreadable."; return; }
+  const names = m.builds[0].parts.map(p => `"${p.path}" @ 0x${p.offset.toString(16)}`).join(", ");
+  let total = 0;
+  for (const p of m.builds[0].parts) {
+    try { total += (await fetch(p.path)).body?.size ?? 0; } catch (e) {}
+  }
+  el.textContent = `builds[0]: ${names} — file tree bytes: ${fmt(total)}`;
+})();
+</script>
+
+<p class="foot">
+Flashing here homes this firmware to a bridge you own. The bootloader, partition
+table and app are built by CI (<span class="mono">fw-build</span>) from this
+repository; the flasher UI is
+<a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a> (Apache-2.0),
+vendored locally to avoid third-party reachability.
+</p>
+</body>
+</html>

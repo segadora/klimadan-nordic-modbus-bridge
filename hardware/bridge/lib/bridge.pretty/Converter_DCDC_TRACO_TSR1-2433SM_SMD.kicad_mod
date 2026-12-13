@@ -1,0 +1,238 @@
+(footprint "Converter_DCDC_TRACO_TSR1-2433SM_SMD"
+	(version 20241229)
+	(generator "bridge_gen")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Traco TSR 1-2433SM, SMD10, 4.75-36 V in, 3.3 V 1 A out, 15.2 x 9.3 mm")
+	(tags "dc-dc traco tsr smd smd10")
+	(property "Reference" "REF**"
+		(at 5.08 -13 0)
+		(layer "F.SilkS")
+		(uuid "261e1ba9-4b87-52c2-9a2b-8bccc18a3deb")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Converter_DCDC_TRACO_TSR1-2433SM_SMD"
+		(at 5.08 2.2 0)
+		(layer "F.Fab")
+		(uuid "4a7202f7-a849-56a0-b26a-171de5d21af5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Footprint" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4163615e-10f6-5b41-9cd9-b9d8b54fd549")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e10967a3-edd7-50dc-8c07-0793913f62f3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "21912a60-c211-5a41-b3ff-bbe0d2fef188")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -2.52 -10.25)
+		(end 12.68 -10.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "1db5cf39-286d-549d-b12f-b3b690395169")
+	)
+	(fp_line
+		(start 12.68 -10.25)
+		(end 12.68 -0.95)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "0c1695b8-5c0f-5d70-b3d8-aba2af2d775b")
+	)
+	(fp_line
+		(start 12.68 -0.95)
+		(end -2.52 -0.95)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "403f1eb3-8a7d-525c-b8f3-64e1485c09f4")
+	)
+	(fp_line
+		(start -2.52 -0.95)
+		(end -2.52 -10.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "d064eb1a-c5d5-5617-9397-be4a49e3a509")
+	)
+	(fp_line
+		(start -2.52 -9.65)
+		(end 12.68 -9.65)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "a5fb6a60-bc56-5cef-a8ad-30ccc80a4530")
+	)
+	(fp_line
+		(start 12.68 -9.65)
+		(end 12.68 -1.55)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c34ecf53-9d0b-5050-b895-cdc4df94267b")
+	)
+	(fp_line
+		(start 12.68 -1.55)
+		(end -2.52 -1.55)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "41d08251-caf3-5f53-8ad2-cc5d880ba9d0")
+	)
+	(fp_line
+		(start -2.52 -1.55)
+		(end -2.52 -9.65)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3fa234ce-ca60-5a4f-939f-07224a16cccf")
+	)
+	(fp_line
+		(start -3 -12.2)
+		(end 13.2 -12.2)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "fe732403-af28-5f05-83ba-cb97d3d57ba4")
+	)
+	(fp_line
+		(start 13.2 -12.2)
+		(end 13.2 1)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "5fb9a77a-239e-50bc-9ad6-0aa1b3e4a7ef")
+	)
+	(fp_line
+		(start 13.2 1)
+		(end -3 1)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "f39db9c7-f62f-5635-b1f5-cb25990634db")
+	)
+	(fp_line
+		(start -3 1)
+		(end -3 -12.2)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "0357bda8-b1a7-5475-b291-798aba0d568f")
+	)
+	(fp_line
+		(start -2.52 -2)
+		(end -1.2 -0.95)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "fc8bcef9-ee17-5075-a40e-baa3630cf3dd")
+	)
+	(pad "1" smd rect
+		(at 0 0)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "f65d6b14-a1e4-55ef-95ff-08659253760c")
+	)
+	(pad "5" smd roundrect
+		(at 10.16 0)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(roundrect_rratio 0.25)
+		(uuid "207fe992-056a-5907-bb8e-99dd8233c13b")
+	)
+	(pad "10" smd roundrect
+		(at 0 -11.2)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(roundrect_rratio 0.25)
+		(uuid "b05d5090-71c2-5379-baba-00e896234041")
+	)
+	(pad "9" smd roundrect
+		(at 2.54 -11.2)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(roundrect_rratio 0.25)
+		(uuid "181f9230-8638-511c-8477-e1eba4d79a1d")
+	)
+	(pad "7" smd roundrect
+		(at 7.62 -11.2)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(roundrect_rratio 0.25)
+		(uuid "91588863-8ada-52f8-bb9f-84162c494dac")
+	)
+	(pad "6" smd roundrect
+		(at 10.16 -11.2)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(roundrect_rratio 0.25)
+		(uuid "2c2024fe-2970-54cc-8bcb-91abc05b22cf")
+	)
+)

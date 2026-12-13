@@ -1,0 +1,164 @@
+code,hex,kind,DK,EN,DE
+1,0x01,event,Power ON,Power ON,Power ON
+2,0x02,event,Hændelser slettet,Hændelser slettet,Hændelser slettet
+3,0x03,event,Power on,Power on,Power on
+4,0x04,event,Default-PowerUp,Default-PowerUp,Default-PowerUp
+5,0x05,event,Default-TEST,Default-TEST,Default-TEST
+6,0x06,event,Default-Display,Default-Display,Default-Display
+80,0x50,alarm,Fejl kondensator ud føler,Condenser out sensor (T1),Fehler Kondensator Aussenfühler
+81,0x51,alarm,Fejl kondensator ind føler,Condenser in sensor (T2),Fehler Kondensator Innenfühler
+82,0x52,alarm,Fejl system føler,System supply line sensor (T3),Fehler Systemfühler
+83,0x53,alarm,Fejl brugsvand top føler,Tap water top sensor (T4),Fehler Brauchswasser oberer Fühler
+84,0x54,alarm,Fejl brugsvand bund føler,Tap water bottom sensor (T5),Fehler Brauchswasser Bodenfühler
+85,0x55,alarm,Fejl ude føler,Outdoor sensor (T6),Fehler Aussenfühler
+86,0x56,alarm,Fejl brine ind føler,Brine in sensor (T7),Fehler Sole Innenfühler
+87,0x57,alarm,Fejl brine ud føler,Brine out sensor (T8),Fehler Sole Aussenfühler
+88,0x58,alarm,Fejl overkog føler,T9,Fehler Überhitzungsfühler
+89,0x59,alarm,Frostsikring,Freezing protection,Frostschutz
+90,0x5a,alarm,Brine pressostat,Brine pressure / flow,Sole Druckschalter
+91,0x5b,alarm,Brine ud minimum,Brine out minimum,Sole raus temperatur Max.
+92,0x5c,alarm,Brine dT maksimum,Brine circuit dT maximum,Sole  ∆-Zeit Minimum
+93,0x5d,alarm,Centralvarme dT maximum,Heating circuit dT maximum,Zentralheizung ∆-Zeit Maximum
+94,0x5e,alarm,Max returløb varmepumpe,Max. Return line temperature,Maximum Rücklauf Wärmepumpe
+95,0x5f,alarm,Driftstryk,Operating pressure,Betriebsdruck
+96,0x60,alarm,Overkogningssikring,Overheating protection,Überhitzungssicherung
+97,0x61,alarm,Service indikator,Service interval,Wartung Indikator
+98,0x62,alarm,Modbus kommunikation fejl,Modbus communication fault,Modbus Kommunikation Fehler
+99,0x63,alarm,Kompressor opstartskontrol,Startup check,Kompressor Anlaufkontrolle
+100,0x64,alarm,Legionella tidsinterval,Legionella set time not maintained,Legionella Zeitintervall
+101,0x65,alarm,Legionella ikke udført,Legionella not completed,Legionella nicht ausgeführt
+102,0x66,alarm,Lavtryksfejl,Low pressure,Tiefdruck Alarm
+103,0x67,alarm,Lav overhedning,Low superheat,Überhitzung niedrig
+104,0x68,alarm,Høj overhedning,High superheat,Überhitzung hoch
+105,0x69,alarm,EVI høj overhedning,EVI high superheat (warning),EVI Hoch ûberhitung Warnung
+106,0x6a,alarm,Tab af kølemiddel,Loss of refrigerant,Verlust Kältemittel
+107,0x6b,alarm,Høj kondenseringstryk,High condensation pressure,Kondensierungsdruck hoch
+108,0x6c,alarm,Indsatsområde Tc lav,Envelope Tc low,Einsatzbereich Tc niedrig
+109,0x6d,alarm,Indsatsområde Tc høj,Envelope Tc high,Einsatzbereich Tc hoch
+110,0x6e,alarm,Indsatsområde Te lav,Envelope Te low,Einsatzbereich Te niedrig
+111,0x6f,alarm,Indsatsområde Te høj,Envelope Te high,Einsatzbereicht Te hoch
+112,0x70,alarm,Frysning alarm,Freeze alarm,Einfrier Alarm
+113,0x71,alarm,Indsatsområde alarm,Envelope alarm,Einsatzbereich Alarm
+114,0x72,alarm,Afrimning afsluttet ved tid,Defrost term. by time,Abtauen beendet bei Zeit
+115,0x73,alarm,MCU Arithmetic error,MCU Arithmetic error,MMCU Arithmetik Fehler
+116,0x74,alarm,Høj trykrør temperatur,High discharge line temperature,Druckrohr Temperatur hoch
+117,0x75,alarm,Opstartskontrol,Startup check failed,Startkontrolle
+118,0x76,alarm,"SEC_ALARM - 296,1",High discharge zone,"SEC_ALARM - 296,1"
+119,0x77,alarm,EEXV fejl,EEXV fault,EEXV Alarm
+120,0x78,alarm,Lavtryk transmitter fejl,Low pressure transducer fault,Niedrigerdrucktransmitter Fehler
+121,0x79,alarm,Højtryk transmitter fejl,High pressure transducer fault,Hochdrucktransmitter Fehler
+122,0x7a,alarm,Sugerør sensor fejl,Suction gas line sensor fault,Saugrohr Fühler Fehler
+123,0x7b,alarm,Væskerør sensor fejl,Liquid line sensor fault,Flüssigkeitsrohr Fühlerfehler
+124,0x7c,alarm,Trykrør sensor fejl,Discharge line temperature (DLT) sensor fault,Druckrohr Fühlerfehler
+125,0x7d,alarm,Sensor T7 fejl,T7 sensor,Sensor T7 Fehler
+126,0x7e,alarm,Sensor T1 fejl,T1 sensor,Sensor T1 Fehler
+127,0x7f,alarm,Sensor T2 fejl,T2 sensor,Sensor T2 Fehler
+128,0x80,alarm,Sensor T3 fejl,T3 sensor,Sensor T3 Fehler
+129,0x81,alarm,Inverter kommunikation,Inverter communication failure,Inverter Kommunikation
+130,0x82,alarm,Højtrykspressostat,High pressure switch,Hochdruckschalter
+131,0x83,alarm,VSS locked,VSS locked,VSS Verschlossen
+132,0x84,alarm,EEPROM fejl,EEPROM failure,EEPROM Alarm
+133,0x85,alarm,Kommunikation timeout til system kontroller,Com. timeout to system controller,Kommunikation-Timeout-Systemcontroller
+134,0x86,alarm,Kompressor fejl,Compressor alarm,Kompressor Alarm
+135,0x87,alarm,Inverter config alarm,Drive configuration alarm,Inverter Konfig Alarm
+136,0x88,alarm,SEC config alarm,SEC configuration alarm,SEC Konfig Alarm
+137,0x89,alarm,Software flash fejl,Flash failure,Software Flash Fehler
+138,0x8a,alarm,Kompressor strøm sensor (U),Compressor (U) current sensor fault,Kompressor Strom Fühler (U)
+139,0x8b,alarm,Kompressor strøm sensor (V),Compressor (V) current sensor fault,Kompressor Strom Fühler (V)
+140,0x8c,alarm,Kompressor strøm sensor (W),Compressor (W) current sensor fault,Kompressor Strom Fühler (W)
+141,0x8d,alarm,PFC strøm sensor fejl,PFC Current sensor fault,PFC Strom Fühler Fehler
+142,0x8e,alarm,IPM temperatur sensor,IPM Temperature sensor fault,IPM Temperaturfühler
+143,0x8f,alarm,PFC temperatur sensor fejl,PFC Temperature sensor fault,PFC Temperatur Fühler Fehler
+144,0x90,alarm,DLT-sensor,Discharge line temperature (DLT) sensor fault,DLT Fühler
+145,0x91,alarm,Tab af kommunikation,Communication lost fault,Verlust Kommunikation
+146,0x92,alarm,EEPROM fejl,EEPROM fault,EEPROM Fehler
+147,0x93,alarm,AC overstrøm fejl,AC Over current fault,AC Überstrom Fehler
+148,0x94,alarm,AC overspænding fejl,AC Over voltage fault,AC Überspannung Fehler
+149,0x95,alarm,AC underspænding fejl,AC Under voltage fault,AC Niederspannung Fehler
+150,0x96,alarm,DC overspænding fejl,DC Over voltage fault,DC Überspannung Fehler
+151,0x97,alarm,DC underspænding fejl,DC Under voltage fault,DC Niederspannung Fehler
+152,0x98,alarm,Højtryksfejl,High pressure fault,Hochdruck Fehler
+153,0x99,alarm,Tab af fase,Input loss of phase fault,Phasen Verlust
+154,0x9a,alarm,IPM-temperatur,IPM over heat fault,IPM Temperatur
+155,0x9b,alarm,IGBT-temperatur,IGBT over heat fault,IGBT Temperatur
+156,0x9c,alarm,Kompressor kode fejl,Compressor code fault,Kompressor Kode Fehler
+157,0x9d,alarm,Kompressor HW overstrøm,Compressor HW over current,Kompressor HW Überstrom
+158,0x9e,alarm,Kompressor strøm (U),Compressor (U) phase over current,Kompressor Strom (U)
+159,0x9f,alarm,Kompressor strøm (V),Compressor (V) phase over current,Kompressor Strom (V)
+160,0xa0,alarm,Kompressor strøm (W),Compressor (W) phase over current,Kompressor Strom (W)
+161,0xa1,alarm,Kompressor fase registrering,Compressor loss of phase,Kompressor Phase Registrierung
+162,0xa2,alarm,Kompressor start fejl,Compressor startup failure,Kompressor Start Fehler
+163,0xa3,alarm,Kompressor overbelastning,Compressor over load,Kompressor Überlastung
+164,0xa4,alarm,Kompressor trykrør temperatur,Compressor discharge line temperature (DLT),Kompressor Druckrohr Temperatur
+165,0xa5,alarm,Compressor IPM Desat. Protection,Compressor IPM Desat. Protection,Kompressor IPM Desat. Schutz
+166,0xa6,alarm,Compressor Lost rotor 2,Compressor lost rotor 2,Kompressor Rotor 2 nicht eingeschaltet
+167,0xa7,alarm,Compressor Lost rotor 3,Compressor lost rotor 3,Kompressor Rotor 3 nicht eingeschaltet
+170,0xaa,alarm,SEC_ALARM1,SEC_ALARM1,SEC_ALARM1
+171,0xab,alarm,SEC_ALARM2,SEC_ALARM2,SEC_ALARM2
+172,0xac,alarm,SEC_HW_ALARM1,SEC_HW_ALARM1,SEC_HW_ALARM1
+173,0xad,alarm,SEC_HW_ALARM2,SEC_HW_ALARM2,SEC_HW_ALARM2
+174,0xae,alarm,SEC_DRV_ERROR1,SEC_DRV_ERROR1,SEC_DRV_ERROR1
+175,0xaf,alarm,SEC_DRV_ERROR2,SEC_DRV_ERROR2,SEC_DRV_ERROR2
+176,0xb0,alarm,SEC_VSS_ERROR,SEC_VSS_ERROR,SEC_VSS_ERROR
+179,0xb3,alarm,Lavt tryk,Low pressure,Druck niedrig
+180,0xb4,alarm,Lav overhedning,Low superheat,Überhitzung niedrig
+181,0xb5,alarm,Høj overhedning,High superheat,Überhitzung hoch
+183,0xb7,alarm,EVI høj overhedning,EVI high superheat (warning),EVI Überhitzung hoch (Warnung)
+184,0xb8,alarm,Tab af kølemiddel,Refrigerant loss (warning),Kältemittel Verlust (Warnung)
+185,0xb9,alarm,Højt kondenseringstryk,High cond. pressure,Kondensierungsdruck hoch
+186,0xba,alarm,Indsatsområde Tc lav,envelope Tc low (warning),Einsatzbereich Tc niedrig (Warnung)
+187,0xbb,alarm,Indsatsområde Tc høj,envelope Tc high (warning),Einsatzbereich Tc hoch (Warnung)
+188,0xbc,alarm,Indsatsområde Te lav,envelope Te low (warning),Einsatzbereich Te niedrig (Warnung)
+189,0xbd,alarm,Indsatsområde Te høj,envelope Te high (warning),Einsatzbereich Te hoch (Warnung)
+190,0xbe,alarm,Frysning alarm,Freeze alarm (future use),Frostalarm (zukünftiger Gebrauch)
+191,0xbf,alarm,Indsatsområde,Envelope alarm,Einsatzbereich Alarm
+192,0xc0,alarm,Afrimning afsluttet ved tid,Defrost term. by time (warning),Auftauen beendet bei Zeit (Warnung)
+193,0xc1,alarm,MCU arithmetic error,MCU arithmetic error (warning),MCU Arithmetik Alarm (Warnung)
+194,0xc2,alarm,Høj trykrørstemperatur,High discharge temperature,Austrittstemperatur hoch
+195,0xc3,alarm,4-vejsventil,4-way valve,4-Wege Ventil
+196,0xc4,alarm,Høj trykrørstemperatur zone,High discharge zone,Hoch Druckrohr Temp. Bereich
+197,0xc5,alarm,ALARM2-2,ALARM2-2,ALARM2-2
+198,0xc6,alarm,ALARM2-3,ALARM2-3,ALARM2-3
+199,0xc7,alarm,ALARM2-4,ALARM2-4,ALARM2-4
+200,0xc8,alarm,ALARM2-5,ALARM2-5,ALARM2-5
+201,0xc9,alarm,ALARM2-6,ALARM2-6,ALARM2-6
+202,0xca,alarm,ALARM2-7,ALARM2-7,ALARM2-7
+203,0xcb,alarm,ALARM2-8,ALARM2-8,ALARM2-8
+204,0xcc,alarm,ALARM2-9,ALARM2-9,ALARM2-9
+205,0xcd,alarm,ALARM2-10,ALARM2-10,ALARM2-10
+206,0xce,alarm,ALARM2-11,ALARM2-11,ALARM2-11
+207,0xcf,alarm,ALARM2-12,ALARM2-12,ALARM2-12
+208,0xd0,alarm,ALARM2-13,ALARM2-13,ALARM2-13
+209,0xd1,alarm,ALARM2-14,ALARM2-14,ALARM2-14
+210,0xd2,alarm,ALARM2-15,ALARM2-15,ALARM2-15
+211,0xd3,alarm,Hoved ventil,Main valve,Hauptventil
+214,0xd6,alarm,P1 føler,P1 pressure transducer,P1 Fühler
+215,0xd7,alarm,P2 føler,P2 pressure transducer,P2 Fühler
+217,0xd9,alarm,T4,T4 sensor,T4
+218,0xda,alarm,T5,T5 sensor,T5
+219,0xdb,alarm,T6,T6 sensor,T6
+220,0xdc,alarm,T7,T7 sensor,T7
+221,0xdd,alarm,T1,T1 sensor,T1
+222,0xde,alarm,T2,T2 sensor,T2
+223,0xdf,alarm,T3,T3 sensor,T3
+225,0xe1,alarm,VSS kommunikation,VSS communication,VSS Kommunikation
+227,0xe3,alarm,Højtrykspressostat,High pressure switch,Hochdruckschalter
+228,0xe4,alarm,VSS locked,VSS locked (need 2 minutes power off),VSS verschlossen (2 Minuten ausschalten nötig)
+229,0xe5,alarm,EEPROM fejl,EEPROM failure,EEPROM Alarm
+230,0xe6,alarm,kommunikation timeout,Com timeout,Kommunikation Zeitüberschreitung
+231,0xe7,alarm,Kompressor fejl,Compressor alarm,Kompressor Alarm
+232,0xe8,alarm,Inverter konfiguration alarm,Drive configuration alarm,Inverter Konfiguration Alarm
+233,0xe9,alarm,SEC konfiguration alarm,SEC configuration alarm,SEC Konfiguration Alarm
+243,0xf3,alarm,Strømsensor U fejl,Compressor U Current sensor fault,Strohmsensor U Fehler
+244,0xf4,alarm,Strømsensor V fejl,Compressor V Current sensor fault,Strohmsensor V Fehler
+245,0xf5,alarm,Strømsensor W fejl,Compressor W Current sensor fault,Strohmsensor W Fehler
+246,0xf6,alarm,PFC strøm sensor fejl,PFC current sensor fault,PFC Strohmsensor Fehler
+247,0xf7,alarm,IPM temperatur sensor fejl,IPM temperature sensor fault,IPM Temp. Sensor Fehler
+248,0xf8,alarm,PFC temperatur sensor fejl,PFC temperature sensor fault,PFC Temp. Sensor Fehler
+249,0xf9,alarm,DLT sensor fejl,DLT sensor fault,DLT Sensor Fehler
+250,0xfa,alarm,SEC_DRV_ERROR1-7,SEC_DRV_ERROR1-7,SEC_DRV_ERROR1-7
+251,0xfb,alarm,SEC_DRV_ERROR1-8,SEC_DRV_ERROR1-8,SEC_DRV_ERROR1-8
+252,0xfc,alarm,SEC_DRV_ERROR1-9,SEC_DRV_ERROR1-9,SEC_DRV_ERROR1-9
+253,0xfd,alarm,SEC_DRV_ERROR1-10,SEC_DRV_ERROR1-10,SEC_DRV_ERROR1-10
+254,0xfe,alarm,SEC_DRV_ERROR1-11,SEC_DRV_ERROR1-11,SEC_DRV_ERROR1-11
+255,0xff,alarm,SEC_DRV_ERROR1-12,SEC_DRV_ERROR1-12,SEC_DRV_ERROR1-12

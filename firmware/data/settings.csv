@@ -1,0 +1,111 @@
+index,index_hex,code,name_DK,name_EN,name_DE,unit_code,unit_suffix,"screens(user/service, besides 0xc1 grid & 0x20 list)"
+0,0x00,pPAR_1_1,Driftindstilling,Operational setting,Betriebseinstellung,0,,0xb
+1,0x01,pPAR_1_2,Varmepumpe model,Heat pump model,Wärmepumpe Modell,0,,100 0x74
+2,0x02,pPAR_1_3,Smart Grid styring,Smart Grid mode,Smart Grid Steuerung,0,,
+3,0x03,pPAR_1_4,Tillad elpatron ved Boost,Electric boiler at Boost,Heizstab bei Boost erlauben,0,,
+4,0x04,--,--,--,--,0,,
+5,0x05,--,--,--,--,0,,
+6,0x06,--,--,--,--,0,,
+7,0x07,--,--,--,--,0,,
+8,0x08,--,--,--,--,0,,
+9,0x09,--,--,--,--,0,,
+10,0x0a,pPAR_3_1,Aktiver varme,Turn on heating,Heizung aktivieren,0,,
+11,0x0b,,Varmekurve maks,,,1,°,
+12,0x0c,pPAR_3_3,Varmestop,Seasonal stop,Saisonstopp,1,°,100 0x79
+13,0x0d,pPAR_3_4,Fremløb maksimum,Max supply temperature,Vorlauf Maximum,1,°,100 0x79
+14,0x0e,pPAR_3_5,0°C punkt,0 °C supply temperature,0°C Punkt,1,°,100 0x79
+15,0x0f,pPAR_3_6,Fremløb minimum,Min supply temperature,Vorlauf Minimum,1,°,100 0x79
+16,0x10,pPAR_3_7,Varme tid,Heat time,Wärmezeit,5,"(time fmt, FUN_080753ec)",0x79
+17,0x11,pPAR_3_8a,Komp min hastighed,Compressor min. RPM,Kompressor min. U/min,7,?,0x79
+18,0x12,pPAR_3_8b,pPAR_3_8b,pPAR_3_8b,pPAR_3_8b,0,,
+19,0x13,pPAR_3_9a,Komp max hastighed,Compressor max. RPM,Kompressor max. U/min,7,?,0x79
+20,0x14,pPAR_3_9b,pPAR_3_9b,pPAR_3_9b,pPAR_3_9b,0,,
+21,0x15,pPAR_3_10,Varmekurve,Heat curve,Heizkurve,0,,100 0x79
+22,0x16,pPAR_3_11,Forskydning af varmekurve,Offset heat curve,Verschiebung Wärmekurve,1,°,
+23,0x17,pPAR_3_12,Forskydning af udeføler,Offset outdoor sensor value,Verschiebung Aussenfühlerwert,1,°,0xa5
+24,0x18,--,--,--,--,0,,
+25,0x19,pPAR_4_1,VP Start behov,Start calculated demand,WP Startbedarf,0,,0xa3
+26,0x1a,pPAR_4_2,VP Stop behov,Stop calculated demand,WP Stoppbedarf,0,,0xa3
+27,0x1b,pPAR_4_3,Brine ud minimum,Brine minimum,Sole Vorlauf minimum,1,°,0xa3
+28,0x1c,pPAR_4_4,Brine dT alarm,Brine dT alarm,Sole ∆-Zeit Alarm,2,K,0xa3
+29,0x1d,pPAR_4_5,Centralvarme dT alarm,Heat circuit dT alarm,Zentralheizung ∆-Zeit Alarm,2,K,
+30,0x1e,pPAR_4_6,Driftstryk,Operating pressure,Betriebsdruck,9,?,0xa3
+31,0x1f,pPAR_4_7,Max retur varmepumpe,Max return temperature,Max. Retour Wärmepumpe.,1,°,0xa3
+32,0x20,pPAR_4_8,Kompressor start interval,Compressor start interval,Kompressor Startintervall,5,"(time fmt, FUN_080753ec)",0xa3
+33,0x21,pPAR_4_9,Kompressor start forsinkelse,Compressor start delay,Kompressor Startverzögering,6,s (or time fmt FUN_080753ec),0xa3
+34,0x22,pPAR_4_60,Komp P faktor,Comp P factor,Komp P Faktor,0,,0xa3
+35,0x23,pPAR_4_61,Benyt kalenderindstillinger,Use calender setting,Verwende Kalendereinstellungen,0,,
+36,0x24,pPAR_4_62,Komp dT Faktor,Komp dT Factor,Komp ∆-Zeit Faktor,6,s (or time fmt FUN_080753ec),0xa3
+37,0x25,pPAR_4_63,Varmekurve sænkning,Heat curve offset,Heizkurve Absenkung,1,°,0x7b
+38,0x26,pPAR_4_64,Varmekurve forskydning - Komfort,Heat curve offset - Comfort,Heizkurve Verschiebung - Komfort,1,°,0x90
+39,0x27,pPAR_4_65,Varmekurve forskydning - Boost,Heat curve offset - Boost,Heizkurve Verschiebung - Boost,1,°,0x90
+40,0x28,pPAR_5_1,Intern tilskud,Immersion heater,Interner Heizstab Zusatz,0,,
+41,0x29,pPAR_5_2,Start behov,Start calculated demand,Start Bedarf,0,,0x7c
+42,0x2a,pPAR_5_3,Stop behov,Stop calculated demand,Stopp Bedarf,0,,0x7c
+43,0x2b,pPAR_5_4,Start forsinkelse,Start delay,Start Verzögerung,5,"(time fmt, FUN_080753ec)",0x7c
+44,0x2c,pPAR_5_5,Start niveau,Start level,Start niveau,1,°,
+45,0x2d,pPAR_5_6,Stop niveau,Stop level,Stop niveau,1,°,
+46,0x2e,--,--,--,--,0,,
+47,0x2f,--,--,--,--,0,,
+48,0x30,--,--,--,--,0,,
+49,0x31,--,--,--,--,0,,
+50,0x32,pPAR_6_1,Ekstern tilskud,External auxilary heater,Externer Zusatz,0,,
+51,0x33,pPAR_6_2,Start behov,Start calculated demand,Start Bedarf,0,,100 0x7d
+52,0x34,pPAR_6_3,Stop behov,Stop calculated demand,Stopp Bedarf,0,,100 0x7d
+53,0x35,pPAR_6_4,Start forsinkelse,Start delay,Start Verzögerung,5,"(time fmt, FUN_080753ec)",100 0x7d
+54,0x36,pPAR_6_5,Åbningsgrad max,Opening degree maximum,Öffnungsgrad Max.,3,%,0x7d
+55,0x37,pPAR_6_6,Åbningsgrad min,Opening degree minimum,Öffnungsgrad Min.,3,%,0x7d
+56,0x38,pPAR_6_7,P faktor,P factor,P Faktor,0,,0x7d
+57,0x39,pPAR_6_8,dT faktor,dT factor,dT faktor,6,s (or time fmt FUN_080753ec),0x7d
+58,0x3a,--,--,--,--,0,,
+59,0x3b,--,--,--,--,0,,
+60,0x3c,--,--,--,--,0,,
+61,0x3d,--,--,--,--,0,,
+62,0x3e,--,--,--,--,0,,
+63,0x3f,--,--,--,--,0,,
+64,0x40,--,--,--,--,0,,
+65,0x41,pPAR_7_1,Brugsvand,Tap water,Brauchwasser,0,,
+66,0x42,pPAR_7_2,VV-CV overgangsperiode,Transition time ,Übergangszeit,6,s (or time fmt FUN_080753ec),0x79
+67,0x43,pPAR_7_3,Start temperatur,Start temperature,Start Temperatur,1,°,100 0x7a
+68,0x44,pPAR_7_4,Stop temperatur,Stop temperature,Stopp Temperatur,1,°,100 0x7a
+69,0x45,pPAR_7_5a,Kompressor hastighed,Compressor RPM,Kompressor U/min.,7,?,0x7a
+70,0x46,pPAR_7_5b,pPAR_7_5b,pPAR_7_5b,pPAR_7_5b,0,,
+71,0x47,pPAR_7_6,Føler position,Sensor position ,Fühler Position,3,%,0x7a
+72,0x48,pPAR_7_7,Brugsvand tid,Tap water time,Brauchwasser Zeit,5,"(time fmt, FUN_080753ec)",0x7a
+73,0x49,pPAR_7_8,Top-op funktion,Top up,Auffüllungsfunktion,0,,
+74,0x4a,pPAR_7_9,VV Boost,Boost,Brauchwasser Boost,0,,
+75,0x4b,pPAR_7_10,Anti legionella,Anti-Legionella,Anti-Legionell,0,,
+76,0x4c,pPAR_7_11,Stop temperatur,Anti-Legionella temp.,Stopp Temperatur,1,°,100 0x7a
+77,0x4d,pPAR_7_12,Opvarmningstid,Heating time,Aufwärmungzeit,5,"(time fmt, FUN_080753ec)",100 0x7a
+78,0x4e,pPAR_7_13,Legionella interval,Anti-Legionella cycle,Anti-Legionell Intervall,10,?,100 0x7a
+79,0x4f,pPAR_7_14,Tidspunkt,Time of day,Zeitpunkt,8,(time fmt FUN_080753ec),100 0x7a
+80,0x50,pPAR_7_15,SG Komfort start temp.,SG Comfort start temp.,SG Komfort start temp.,1,°,0x90
+81,0x51,pPAR_7_16,SG Komfort stop temp.,SG Comfort stop temp.,SG Komfort stopp temp.,1,°,0x90
+82,0x52,pPAR_7_17,SG Boost start temp.,SG Boost start temp.,SG Boost start temp.,1,°,0x90
+83,0x53,pPAR_7_18,SG Boost stop temp.,SG Boost stop temp.,SG Boost stopp temp.,1,°,0x90
+84,0x54,--,--,--,--,0,,
+85,0x55,pPAR_8_1,Systempumpe,System pump,Systempumpe,0,,
+86,0x56,pPAR_8_2,Hastighedsregulering,Speed control,Geswindigkeitsregelung,0,,0xa2
+87,0x57,pPAR_8_3,dT Centralvarme,dT circulation pump,∆-Zeit Zentralheizung,2,K,0xa2
+88,0x58,pPAR_8_4,Hastighed brugsvand,Tap water speed,Geschwindigkeitsregelung,3,%,0xa2
+89,0x59,pPAR_8_5,Minimum hastighed,Minimum speed,Min. Geschwindigkeit,3,%,0xa2
+90,0x5a,pPAR_8_6,Maximum hastighed,Maximum speed,Max. Geschwindigkeit,3,%,0xa2
+91,0x5b,pPAR_8_7,pPAR_8_7,pPAR_8_7,pPAR_8_7,0,,
+92,0x5c,pPAR_8_8,dT Brine,dT brine pump,∆-Zeit Sole,2,K,0xa2
+93,0x5d,pPAR_8_9,Minimum hastighed,Minimum speed,Min. Geschwindigkeit,3,%,0xa2
+94,0x5e,pPAR_8_10,Maximum hastighed,Maximum speed,Max. Geschwindigkeit,3,%,0xa2
+95,0x5f,pPAR_8_11,dT faktor - Varm pumpe,dT-factor circulation pump,∆-Zeit Faktor Umwältzpumpe,6,s (or time fmt FUN_080753ec),0xa2
+96,0x60,pPAR_8_12,P faktor - Varm pumpe,P-factor circulation pump,P Faktor Heiss Pumpe,3,%,0xa2
+97,0x61,pPAR_8_13,dT faktor - Brine pumpe,dT-factor brine pump,∆-Zeit Faktor  Sole Pumpe,6,s (or time fmt FUN_080753ec),0xa2
+98,0x62,pPAR_8_14,P faktor - Brine pumpe,P-factor brine pump,P Faktor Sole Pumpe,3,%,0xa2
+99,0x63,--,--,--,--,0,,
+100,0x64,pPAR_10_4,Varm pumpe hastighed,Circulation pump speed,Umwältzpumpe Geschwindigkeit,3,%,0x96
+101,0x65,pPAR_10_6,Brine pumpe hastighed,Brine pump speed,Sole Pumpe Geschwindigkeit,3,%,0x96
+102,0x66,pPAR_10_11,Ekstern tilskud åbning,Ext. Heater opening degree,Externer Zusatz Öffnungsgrad,3,%,0x96
+103,0x67,--,--,--,--,0,,
+104,0x68,--,--,--,--,0,,
+105,0x69,--,--,--,--,0,,
+106,0x6a,--,--,--,--,0,,
+107,0x6b,--,--,--,--,0,,
+108,0x6c,--,--,--,--,0,,
+109,0x6d,--,--,--,--,0,,

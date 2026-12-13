@@ -1,0 +1,31 @@
+# KiCad local state and backups
+*.kicad_prl
+*-backups/
+_autosave-*
+*.bak
+*.lck
+fp-info-cache
+~*.lck
+hardware/bridge/.history
+
+# Build outputs (made by CI / make): reports, renders, netlists, autorouter files
+out/
+gerbers/
+*.zip
+*.dsn
+*.ses
+freerouting*.jar
+
+# Python
+__pycache__/
+*.pyc
+
+# ESP-IDF: generated files (sdkconfig.defaults is the committed configuration)
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+
+# IDE settings
+.idea/
+.vscode/

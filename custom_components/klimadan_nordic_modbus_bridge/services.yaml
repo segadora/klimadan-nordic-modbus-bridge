@@ -1,0 +1,36 @@
+set_calendar_day:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: klimadan_nordic_modbus_bridge
+    calendar:
+      required: true
+      example: 2
+      selector:
+        select:
+          translation_key: calendar
+          options:
+            - "1"
+            - "2"
+            - "3"
+    day:
+      required: true
+      example: monday
+      selector:
+        select:
+          translation_key: day
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    hours:
+      required: false
+      example: "0-3, 20-23"
+      selector:
+        text:
